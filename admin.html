@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin — SkyLabs Digital</title>
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="admin-shell">
+    <div class="admin-top">
+      <a class="brand" href="index.html" data-no-i18n>
+        <img class="brand-logo" src="assets/img/logo.png" alt="" aria-hidden="true">
+        <span class="brand-text">SkyLabs <span>Digital</span></span>
+      </a>
+      <div class="admin-tools">
+        <button class="lang-toggle" type="button" id="adminLangToggle" data-no-i18n aria-label="Ganti bahasa">
+          <span class="lang-active" id="adminLangActive">IND</span><span class="lang-divider">/</span><span id="adminLangOther">ING</span>
+        </button>
+        <span class="admin-pill">Area Admin</span>
+      </div>
+    </div>
+
+    <div id="lockedView" class="admin-card admin-locked" hidden>
+      <div class="login-mark login-mark-center"><img class="brand-logo" src="assets/img/logo.png" alt="" aria-hidden="true"></div>
+      <h1>Admin memerlukan server</h1>
+      <p>Halaman ini tidak bisa dibuka langsung dari file. Jalankan <span class="code-inline">node server.js</span> atau <span class="code-inline">npm start</span>, lalu buka <span class="code-inline">http://127.0.0.1:3000/admin.html</span>.</p>
+      <p>Autentikasi, sesi, dan penyimpanan data diproses di server agar tidak bisa dimanipulasi dari browser.</p>
+      <a class="btn btn-outline" href="index.html">Kembali ke Beranda</a>
+    </div>
+
+    <section id="loginView" class="login-wrap" hidden>
+      <div class="admin-card login-card">
+        <div class="login-mark"><img class="brand-logo" src="assets/img/logo.png" alt="" aria-hidden="true"></div>
+        <h1>Masuk ke admin</h1>
+        <p>Kelola paket jasa, testimoni, dan tautan kontak dari satu tempat.</p>
+        <div class="admin-alert" id="loginAlert" role="alert"></div>
+        <form id="loginForm">
+          <div class="admin-field">
+            <label for="adminPassword">Password admin</label>
+            <input type="password" id="adminPassword" autocomplete="current-password" required>
+          </div>
+          <label class="checkbox-row"><input type="checkbox" id="showPassword"> Tampilkan password</label>
+          <button class="btn btn-primary btn-block login-submit" type="submit" id="loginButton">Masuk</button>
+        </form>
+        <p class="admin-note note-top">Password dibuat saat server pertama kali dijalankan dan hanya disimpan sebagai hash di server. Percobaan masuk dibatasi untuk mencegah serangan brute force.</p>
+      </div>
+    </section>
+
+    <section id="adminApp" hidden>
+      <div class="admin-card">
+        <div class="admin-tabs" role="tablist">
+          <button class="admin-tab active" type="button" data-tab="packages">Paket Jasa</button>
+          <button class="admin-tab" type="button" data-tab="testimonials">Testimoni</button>
+          <button class="admin-tab" type="button" data-tab="profile">Profil &amp; Tautan</button>
+          <button class="admin-tab" type="button" data-tab="ui">Teks Antarmuka</button>
+          <button class="admin-tab" type="button" data-tab="security">Keamanan</button>
+        </div>
+
+        <div class="admin-body">
+          <div class="admin-panel active" id="panel-packages">
+            <div class="admin-panel-head">
+              <div><h2>Paket jasa</h2><p>Atur nama, harga, dan daftar keuntungan setiap paket dalam dua bahasa.</p></div>
+              <button class="btn btn-outline btn-sm" type="button" id="addPackage">+ Tambah Paket</button>
+            </div>
+            <div class="admin-list" id="packageList"></div>
+
+            <div class="editor" id="packageEditor">
+              <h3 id="packageEditorTitle">Paket baru</h3>
+              <div class="admin-form-grid">
+                <div class="admin-field full"><label>Nama paket</label><div class="lang-inputs"><input type="text" data-pkg-id="name" placeholder="Bahasa Indonesia"><input type="text" data-pkg-en="name" placeholder="English"></div></div>
+                <div class="admin-field full"><label>Harga</label><div class="lang-inputs"><input type="text" data-pkg-id="price" placeholder="Rp 750.000"><input type="text" data-pkg-en="price" placeholder="Rp 750,000"></div></div>
+                <div class="admin-field full"><label>Periode</label><div class="lang-inputs"><input type="text" data-pkg-id="period" placeholder="sekali bayar"><input type="text" data-pkg-en="period" placeholder="one-time payment"></div></div>
+                <div class="admin-field"><label>Ikon</label><input type="text" data-pkg-icon="icon" placeholder="◈"></div>
+                <div class="admin-field"><label>Urutan tampil</label><span class="admin-note">Gunakan tombol panah pada daftar untuk mengatur urutan.</span></div>
+                <div class="admin-field full"><label>Tagline</label><div class="lang-inputs"><input type="text" data-pkg-id="tagline"><input type="text" data-pkg-en="tagline" placeholder="English"></div></div>
+                <div class="admin-field full"><label>Fitur, satu per baris</label><div class="lang-inputs"><textarea data-pkg-id="features" rows="5"></textarea><textarea data-pkg-en="features" rows="5" placeholder="English, one per line"></textarea></div></div>
+                <div class="full"><label class="checkbox-row"><input type="checkbox" data-pkg-flag="featured"> Tandai sebagai paket paling dipilih</label></div>
+              </div>
+              <div class="editor-actions">
+                <button class="btn btn-primary btn-sm" type="button" id="savePackage">Simpan Paket</button>
+                <button class="btn btn-outline btn-sm" type="button" id="autoPackage">Auto isi EN</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="cancelPackage">Batal</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-panel" id="panel-testimonials">
+            <div class="admin-panel-head">
+              <div><h2>Testimoni</h2><p>Tulis pengalaman klien dalam bahasa Indonesia dan Inggris.</p></div>
+              <button class="btn btn-outline btn-sm" type="button" id="addTestimonial">+ Tambah Testimoni</button>
+            </div>
+            <div class="admin-list" id="testimonialList"></div>
+
+            <div class="editor" id="testimonialEditor">
+              <h3 id="testimonialEditorTitle">Testimoni baru</h3>
+              <div class="admin-form-grid">
+                <div class="admin-field full"><label>Nama klien</label><div class="lang-inputs"><input type="text" data-testi-id="name"><input type="text" data-testi-en="name" placeholder="English"></div></div>
+                <div class="admin-field full"><label>Peran / usaha</label><div class="lang-inputs"><input type="text" data-testi-id="role"><input type="text" data-testi-en="role" placeholder="English"></div></div>
+                <div class="admin-field"><label>Inisial</label><input type="text" data-testi-common="initials" maxlength="3" placeholder="KA"></div>
+                <div class="admin-field"><label>Rating</label><select data-testi-common="rating"><option value="1">1 bintang</option><option value="2">2 bintang</option><option value="3">3 bintang</option><option value="4">4 bintang</option><option value="5" selected>5 bintang</option></select></div>
+                <div class="admin-field full"><label>Isi testimoni</label><div class="lang-inputs"><textarea data-testi-id="quote" rows="4"></textarea><textarea data-testi-en="quote" rows="4" placeholder="English"></textarea></div></div>
+              </div>
+              <div class="editor-actions">
+                <button class="btn btn-primary btn-sm" type="button" id="saveTestimonial">Simpan Testimoni</button>
+                <button class="btn btn-outline btn-sm" type="button" id="autoTestimonial">Auto isi EN</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="cancelTestimonial">Batal</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-panel" id="panel-profile">
+            <div class="admin-panel-head">
+              <div><h2>Profil &amp; tautan</h2><p>Data yang ditampilkan di halaman identitas dan kontak.</p></div>
+              <button class="btn btn-outline btn-sm" type="button" id="autoProfile">Auto isi EN</button>
+            </div>
+            <div class="admin-form-grid">
+              <div class="admin-field full"><label>Nama Anda</label><div class="lang-inputs"><input type="text" data-profile-id="owner"><input type="text" data-profile-en="owner" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Peran</label><div class="lang-inputs"><input type="text" data-profile-id="role"><input type="text" data-profile-en="role" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Lokasi</label><div class="lang-inputs"><input type="text" data-profile-id="location"><input type="text" data-profile-en="location" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Tagline beranda</label><div class="lang-inputs"><textarea data-profile-id="tagline" rows="2"></textarea><textarea data-profile-en="tagline" rows="2" placeholder="English"></textarea></div></div>
+              <div class="admin-field full"><label>Pengantar beranda</label><div class="lang-inputs"><textarea data-profile-id="intro" rows="3"></textarea><textarea data-profile-en="intro" rows="3" placeholder="English"></textarea></div></div>
+              <div class="admin-field full"><label>Tautan Discord</label><input type="url" data-link="discord" placeholder="https://discord.gg/username"></div>
+              <div class="admin-field full"><label>Tautan Linktree</label><input type="url" data-link="linktree" placeholder="https://linktr.ee/username"></div>
+              <div class="admin-field full"><label>Tautan GitHub</label><input type="url" data-link="github" placeholder="https://github.com/SkypeG"></div>
+              <div class="admin-field full"><label>Email tampilan</label><input type="text" data-link="email"></div>
+            </div>
+            <p class="admin-note">Tautan sama untuk kedua bahasa. Gunakan HTTPS. Kode publik hanya menerima tautan http atau https.</p>
+          </div>
+
+          <div class="admin-panel" id="panel-ui">
+            <div class="admin-panel-head">
+              <div><h2>Teks antarmuka</h2><p>Perbaiki terjemahan otomatis untuk judul, tombol, dan teks statis.</p></div>
+              <button class="btn btn-outline btn-sm" type="button" id="autoUi">Auto isi EN</button>
+            </div>
+            <div class="admin-field"><label>Cari teks</label><input type="search" id="uiSearch" placeholder="Cari teks Indonesia atau Inggris..."></div>
+            <div class="admin-list" id="uiList"></div>
+            <p class="admin-note">Kunci adalah teks asli di halaman. Biarkan kolom kosong jika ingin memakai terjemahan otomatis bawaan.</p>
+          </div>
+
+          <div class="admin-panel" id="panel-security">
+            <div class="admin-panel-head"><div><h2>Keamanan</h2><p>Cara kerja perlindungan halaman admin.</p></div></div>
+            <div class="admin-list">
+              <div class="admin-item"><div class="admin-item-main"><strong>Password tidak disimpan apa adanya</strong><span>Disimpan sebagai hash scrypt dengan salt acak di server.</span></div></div>
+              <div class="admin-item"><div class="admin-item-main"><strong>Sesi HttpOnly</strong><span>Cookie sesi tidak bisa dibaca oleh JavaScript dan memakai SameSite Strict.</span></div></div>
+              <div class="admin-item"><div class="admin-item-main"><strong>Perlindungan CSRF</strong><span>Setiap perubahan data memerlukan token yang cocok dengan sesi.</span></div></div>
+              <div class="admin-item"><div class="admin-item-main"><strong>Pembatasan percobaan masuk</strong><span>5 kali gagal akan mengunci akses selama 30 menit per alamat IP.</span></div></div>
+              <div class="admin-item"><div class="admin-item-main"><strong>Header keamanan</strong><span>CSP, nosniff, dan frame-ancestors dikirim pada setiap respons.</span></div></div>
+              <div class="admin-item"><div class="admin-item-main"><strong>Dua bahasa tersimpan di server</strong><span>Versi Indonesia dan Inggris keduanya bisa diubah di sini.</span></div></div>
+            </div>
+            <p class="admin-note note-top-lg"><strong>Penting:</strong> gunakan HTTPS saat situs dipasang di internet dan aktifkan <span class="code-inline">COOKIE_SECURE=1</span>. Untuk mengganti password, jalankan ulang server dengan <span class="code-inline">ADMIN_PASSWORD=passwordbaru</span>.</p>
+          </div>
+        </div>
+
+        <div class="admin-actions">
+          <button class="btn btn-primary" type="button" id="saveAll">Simpan Semua Perubahan</button>
+          <button class="btn btn-ghost" type="button" id="logout">Keluar</button>
+          <span class="admin-note" id="saveStatus" role="status"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/js/site-data.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

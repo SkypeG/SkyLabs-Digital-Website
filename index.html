@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SkyLabs Digital oleh Muhammad Rizky Akbar (@SkypeG) — portofolio dan jasa pembuatan website, web app Node.js/SQLite, serta otomasi AI.">
+  <title>SkyLabs Digital — Portofolio &amp; Jasa Web oleh Rizky Akbar</title>
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="home">
+  <header class="site-header" id="siteHeader"><div class="container header-inner" id="headerInner"></div></header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">SkyLabs Digital · Oleh Muhammad Rizky Akbar (@SkypeG)</span>
+          <h1>Website &amp; sistem yang <em>bekerja</em> untuk ide Anda.</h1>
+          <p id="heroTagline" class="hero-lead"></p>
+          <p id="heroIntro" class="hero-sub"></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="packages.html">Lihat Paket <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline" href="contact.html">Hubungi Saya</a>
+          </div>
+          <div class="hero-stats" id="heroStats"></div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-orb"></div>
+          <div class="browser-card">
+            <div class="browser-top"><span></span><span></span><span></span><i>skylabs.digital</i></div>
+            <div class="browser-body">
+              <div class="browser-sidebar"><span></span><span></span><span></span><span></span></div>
+              <div class="browser-content">
+                <div class="browser-line wide"></div>
+                <div class="browser-line medium"></div>
+                <div class="browser-blocks"><span></span><span></span><span></span></div>
+                <div class="browser-line short"></div>
+              </div>
+            </div>
+          </div>
+          <div class="floating-card float-a"><strong>98+</strong><span>Kecepatan</span></div>
+          <div class="floating-card float-b"><strong>100%</strong><span>Responsif</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Apa yang saya kerjakan</span><h2>Layanan yang fokus pada solusi nyata.</h2></div>
+          <a class="text-link" href="services.html">Semua layanan <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="service-grid" id="homeServices"></div>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Karya pilihan</span><h2>Proyek yang sudah saya bangun.</h2></div>
+          <a class="text-link" id="homeGithubLink" href="https://github.com/SkypeG" target="_blank" rel="noopener noreferrer">Lihat GitHub <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="project-grid" id="homeProjects"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container about-split">
+        <div class="split-copy reveal">
+          <span class="eyebrow">Siapa di baliknya</span>
+          <h2>Satu pengembang, penuh perhatian pada detail.</h2>
+          <p>Saya <strong id="ownerName">Rizky Akbar</strong>, pengembang web asal Bogor yang membangun SkyLabs Digital. Mulai dari platform manajemen tugas sekolah hingga otomasi berbasis AI, saya menangani setiap proyek langsung dari perencanaan sampai peluncuran.</p>
+          <p>Pendekatan saya sederhana: pahami masalah nyatanya dulu, rancang antarmuka yang nyaman dipakai, lalu tulis kode yang rapi dan aman.</p>
+          <a class="btn btn-outline" href="about.html">Kenali Saya Lebih Lanjut</a>
+        </div>
+        <div class="split-card reveal">
+          <span class="split-icon">◈</span>
+          <h3 id="profileRole">Full-Stack Web Developer &amp; AI Builder</h3>
+          <p id="profileLocation">Bogor, Indonesia · Bekerja secara remote</p>
+          <div class="split-line"></div>
+          <ul class="split-list">
+            <li>Komunikasi langsung tanpa perantara</li>
+            <li>Desain responsif dengan Tailwind &amp; CSS modern</li>
+            <li>Backend Node.js / Python &amp; database SQLite</li>
+            <li>Keamanan autentikasi, sesi &amp; privasi terjaga</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Paket jasa</span><h2>Pilih yang paling sesuai.</h2></div>
+          <a class="text-link" href="packages.html">Lihat semua paket <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="package-grid" id="homePackages"></div>
+        <p class="section-note">Harga dan isi paket dapat disesuaikan. Diskusikan kebutuhan Anda sebelum memesan.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Alur kerja</span><h2>Dari ide menjadi live, tanpa ribet.</h2></div>
+        </div>
+        <div class="process-grid" id="homeProcess"></div>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Kata mereka</span><h2>Umpan balik &amp; catatan proyek.</h2></div>
+          <a class="text-link" href="testimonials.html">Semua testimoni <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="testimonial-grid" id="homeTestimonials"></div>
+        <p class="section-note">Daftar testimoni dapat diperbarui seiring bertambahnya kolaborasi baru di SkyLabs Digital.</p>
+      </div>
+    </section>
+
+    <section class="section section-cta">
+      <div class="container">
+        <div class="cta-panel reveal">
+          <div><span class="eyebrow">Siap mulai?</span><h2>Mari bangun website atau web app yang benar-benar berguna.</h2><p>Ceritakan ide atau masalah yang ingin diselesaikan lewat Discord atau Email. Saya akan merespons dengan rencana yang jelas, bukan penawaran generik.</p></div>
+          <a class="btn btn-light" href="contact.html">Hubungi Saya <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="siteFooter">
+    <div class="container footer-inner" id="footerInner"></div>
+    <div class="container footer-bottom" id="footerBottom"></div>
+  </footer>
+  <button class="to-top" id="toTop" aria-label="Kembali ke atas">↑</button>
+  <script src="assets/js/site-data.js"></script>
+  <script src="assets/js/site.js"></script>
+</body>
+</html>

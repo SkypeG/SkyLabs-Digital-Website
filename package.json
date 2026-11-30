@@ -1,0 +1,12 @@
+{
+  "name": "skylabs-digital",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web portofolio dan jasa coding SkyLabs Digital dengan panel admin.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

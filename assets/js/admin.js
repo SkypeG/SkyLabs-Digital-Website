@@ -1,0 +1,575 @@
+(function () {
+  const defaults = window.SkyLabsData;
+  const urlLang = new URLSearchParams(window.location.search).get("lang");
+  let lang = urlLang === "id" || urlLang === "en" ? urlLang : (localStorage.getItem("skylabs_lang") || "id");
+  let data = defaults;
+  let csrf = null;
+  let packageIndex = -1;
+  let testimonialIndex = -1;
+  let countdown = null;
+
+  function $(selector) { return document.querySelector(selector); }
+  function $$(selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); }
+  function locale(name) { return data[name] || defaults[name]; }
+
+  function show(view) {
+    $("#loginView").hidden = view !== "login";
+    $("#adminApp").hidden = view !== "app";
+    $("#lockedView").hidden = view !== "locked";
+  }
+
+  function alertBox(selector, message, type) {
+    const box = $(selector);
+    box.textContent = message || "";
+    box.className = "admin-alert" + (type ? " " + type : "");
+  }
+
+  async function api(path, options) {
+    const response = await fetch(path, Object.assign({ headers: {} }, options || {}));
+    let body = null;
+    try { body = await response.json(); } catch (error) { body = null; }
+    if (!response.ok) {
+      const error = new Error((body && body.error) || "request_failed");
+      error.detail = body;
+      throw error;
+    }
+    return body;
+  }
+
+  function autoTranslate(text) {
+    const input = String(text || "").trim();
+    if (!input) return "";
+    const rules = data.auto || defaults.auto || { phrases: {}, words: {} };
+    const phrases = rules.phrases || {};
+    const words = rules.words || {};
+    let value = input.toLowerCase();
+    Object.keys(phrases)
+      .sort(function (a, b) { return b.length - a.length; })
+      .forEach(function (key) { value = value.split(key).join(phrases[key]); });
+    value = value.replace(/[a-z0-9]+/g, function (token) { return words[token] || token; });
+    value = value.replace(/\s+([,.!?;:])/g, "$1").replace(/\s{2,}/g, " ").trim();
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
+
+  function lookup(text) {
+    const key = String(text || "").trim();
+    if (!key) return String(text || "");
+    const stored = data.ui && data.ui[lang] ? data.ui[lang][key] : "";
+    const builtin = defaults.ui && defaults.ui[lang] ? defaults.ui[lang][key] : "";
+    if (stored || builtin) return stored || builtin;
+    return lang === "id" ? key : autoTranslate(key);
+  }
+
+  function applyAdminTranslations() {
+    document.documentElement.lang = lang;
+    $("#adminLangActive").textContent = lang === "id" ? "IND" : "ING";
+    $("#adminLangOther").textContent = lang === "id" ? "ING" : "IND";
+
+    function walk(node) {
+      if (!node || node.nodeType === 3) {
+        if (!node || !node.nodeValue || !node.nodeValue.trim()) return;
+        const original = node.nodeValue;
+        const key = original.trim();
+        if (node.parentElement && node.parentElement.closest("[data-no-i18n]")) return;
+        const replacement = lookup(key);
+        if (replacement && replacement !== key) {
+          const leading = original.match(/^\s*/)[0];
+          const trailing = original.match(/\s*$/)[0];
+          node.nodeValue = leading + replacement + trailing;
+        }
+        return;
+      }
+      if (!node.children) return;
+      if (node.tagName === "SCRIPT" || node.tagName === "STYLE") return;
+      for (let i = 0; i < node.childNodes.length; i += 1) walk(node.childNodes[i]);
+    }
+
+    walk(document.body);
+    document.title = lookup(document.title);
+    document.querySelectorAll("[aria-label]").forEach(function (node) {
+      if (!node.closest("[data-no-i18n]")) node.setAttribute("aria-label", lookup(node.getAttribute("aria-label")));
+    });
+  }
+
+  function button(label, className, title, handler) {
+    const node = document.createElement("button");
+    node.type = "button";
+    node.className = className;
+    node.textContent = label;
+    node.title = title;
+    node.setAttribute("aria-label", title);
+    node.addEventListener("click", handler);
+    return node;
+  }
+
+  function swap(index, delta, kind) {
+    const target = index + delta;
+    if (target < 0 || target >= locale("id")[kind].length) return;
+    ["id", "en"].forEach(function (name) {
+      const list = locale(name)[kind];
+      const item = list[index];
+      list[index] = list[target];
+      list[target] = item;
+    });
+  }
+
+  function renderPackages() {
+    const list = $("#packageList");
+    list.innerHTML = "";
+    const idPackages = locale("id").packages;
+    if (!idPackages.length) {
+      const empty = document.createElement("div");
+      empty.className = "admin-empty";
+      empty.textContent = "Belum ada paket. Tambahkan paket pertama Anda.";
+      list.appendChild(empty);
+      return;
+    }
+
+    idPackages.forEach(function (pkg, index) {
+      const enPkg = locale("en").packages[index] || {};
+      const row = document.createElement("div");
+      row.className = "admin-item";
+      const main = document.createElement("div");
+      main.className = "admin-item-main";
+      const title = document.createElement("strong");
+      title.textContent = pkg.name + " / " + (enPkg.name || pkg.name) + (pkg.featured ? " · paling dipilih" : "");
+      const detail = document.createElement("span");
+      detail.textContent = pkg.price + " · " + (pkg.features || []).length + " fitur";
+      main.appendChild(title);
+      main.appendChild(detail);
+      row.appendChild(main);
+
+      const actions = document.createElement("div");
+      actions.className = "admin-item-actions";
+      actions.appendChild(button("↑", "icon-btn", "Naikkan paket", function () { swap(index, -1, "packages"); renderPackages(); }));
+      actions.appendChild(button("↓", "icon-btn", "Turunkan paket", function () { swap(index, 1, "packages"); renderPackages(); }));
+      actions.appendChild(button("✎", "icon-btn", "Ubah paket", function () { openPackageEditor(index); }));
+      actions.appendChild(button("×", "icon-btn danger", "Hapus paket", function () {
+        if (window.confirm("Hapus paket " + pkg.name + "?")) {
+          locale("id").packages.splice(index, 1);
+          locale("en").packages.splice(index, 1);
+          renderPackages();
+        }
+      }));
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+
+  function renderTestimonials() {
+    const list = $("#testimonialList");
+    list.innerHTML = "";
+    const idItems = locale("id").testimonials;
+    if (!idItems.length) {
+      const empty = document.createElement("div");
+      empty.className = "admin-empty";
+      empty.textContent = "Belum ada testimoni. Tambahkan testimoni pertama Anda.";
+      list.appendChild(empty);
+      return;
+    }
+
+    idItems.forEach(function (item, index) {
+      const enItem = locale("en").testimonials[index] || {};
+      const row = document.createElement("div");
+      row.className = "admin-item";
+      const main = document.createElement("div");
+      main.className = "admin-item-main";
+      const title = document.createElement("strong");
+      title.textContent = item.name + " / " + (enItem.name || item.name) + " · " + item.rating + " bintang";
+      const detail = document.createElement("span");
+      detail.textContent = item.quote;
+      main.appendChild(title);
+      main.appendChild(detail);
+      row.appendChild(main);
+
+      const actions = document.createElement("div");
+      actions.className = "admin-item-actions";
+      actions.appendChild(button("↑", "icon-btn", "Naikkan testimoni", function () { swap(index, -1, "testimonials"); renderTestimonials(); }));
+      actions.appendChild(button("↓", "icon-btn", "Turunkan testimoni", function () { swap(index, 1, "testimonials"); renderTestimonials(); }));
+      actions.appendChild(button("✎", "icon-btn", "Ubah testimoni", function () { openTestimonialEditor(index); }));
+      actions.appendChild(button("×", "icon-btn danger", "Hapus testimoni", function () {
+        if (window.confirm("Hapus testimoni dari " + item.name + "?")) {
+          locale("id").testimonials.splice(index, 1);
+          locale("en").testimonials.splice(index, 1);
+          renderTestimonials();
+        }
+      }));
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+
+  function fillProfile() {
+    $$("[data-profile-id]").forEach(function (field) { field.value = locale("id").profile[field.dataset.profileId] || ""; });
+    $$("[data-profile-en]").forEach(function (field) { field.value = locale("en").profile[field.dataset.profileEn] || ""; });
+    $$("[data-link]").forEach(function (field) { field.value = locale("id").links[field.dataset.link] || ""; });
+  }
+
+  function collectProfile() {
+    $$("[data-profile-id]").forEach(function (field) { locale("id").profile[field.dataset.profileId] = field.value; });
+    $$("[data-profile-en]").forEach(function (field) { locale("en").profile[field.dataset.profileEn] = field.value; });
+    $$("[data-link]").forEach(function (field) {
+      locale("id").links[field.dataset.link] = field.value;
+      locale("en").links[field.dataset.link] = field.value;
+    });
+  }
+
+  function renderUiList() {
+    const list = $("#uiList");
+    list.innerHTML = "";
+    const filter = ($("#uiSearch").value || "").toLowerCase().trim();
+    const keys = Object.keys(defaults.ui.en);
+    Object.keys(data.ui.id).forEach(function (key) { if (keys.indexOf(key) === -1) keys.push(key); });
+    Object.keys(data.ui.en).forEach(function (key) { if (keys.indexOf(key) === -1) keys.push(key); });
+    keys.sort();
+
+    let shown = 0;
+    keys.forEach(function (key) {
+      const idValue = data.ui.id[key] || "";
+      const enValue = data.ui.en[key] || "";
+      if (filter && key.toLowerCase().indexOf(filter) === -1 && idValue.toLowerCase().indexOf(filter) === -1 && enValue.toLowerCase().indexOf(filter) === -1) return;
+      shown += 1;
+      const row = document.createElement("div");
+      row.className = "admin-item";
+      const main = document.createElement("div");
+      main.className = "admin-item-main";
+      const title = document.createElement("strong");
+      title.textContent = key;
+      main.appendChild(title);
+      row.appendChild(main);
+
+      const inputs = document.createElement("div");
+      inputs.className = "admin-item-actions lang-inputs";
+      const idInput = document.createElement("input");
+      idInput.type = "text";
+      idInput.value = idValue;
+      idInput.placeholder = "Bahasa Indonesia";
+      idInput.dataset.uiLang = "id";
+      idInput.dataset.uiKey = key;
+      const enInput = document.createElement("input");
+      enInput.type = "text";
+      enInput.value = enValue;
+      enInput.placeholder = "English";
+      enInput.dataset.uiLang = "en";
+      enInput.dataset.uiKey = key;
+      inputs.appendChild(idInput);
+      inputs.appendChild(enInput);
+      row.appendChild(inputs);
+      list.appendChild(row);
+    });
+
+    if (!shown) {
+      const empty = document.createElement("div");
+      empty.className = "admin-empty";
+      empty.textContent = "Tidak ada teks yang cocok.";
+      list.appendChild(empty);
+    }
+  }
+
+  function collectUi() {
+    $$("[data-ui-key]").forEach(function (field) {
+      const language = field.dataset.uiLang;
+      const key = field.dataset.uiKey;
+      if (!data.ui[language]) data.ui[language] = {};
+      data.ui[language][key] = field.value;
+    });
+  }
+
+  function autoFill(prefix) {
+    const idFields = $$("[data-" + prefix + "-id]");
+    idFields.forEach(function (idField) {
+      const key = idField.getAttribute("data-" + prefix + "-id");
+      const enField = document.querySelector("[data-" + prefix + "-en=\"" + key + "\"]");
+      if (!enField) return;
+      if (key === "features") {
+        enField.value = idField.value.split("\n").map(function (line) { return autoTranslate(line); }).filter(Boolean).join("\n");
+      } else {
+        enField.value = autoTranslate(idField.value);
+      }
+    });
+    $("#saveStatus").textContent = "Terjemahan otomatis diisi. Periksa kembali hasilnya sebelum menyimpan.";
+  }
+
+  function openPackageEditor(index) {
+    packageIndex = index;
+    const idPkg = index < 0
+      ? { name: "", price: "", period: "sekali bayar", icon: "◇", tagline: "", features: [], featured: false }
+      : locale("id").packages[index];
+    const enPkg = index < 0
+      ? { name: "", price: "", period: "", icon: "◇", tagline: "", features: [], featured: false }
+      : (locale("en").packages[index] || {});
+
+    $("#packageEditorTitle").textContent = index < 0 ? "Paket baru" : "Ubah paket";
+    $$("[data-pkg-id]").forEach(function (field) {
+      const key = field.dataset.pkgId;
+      field.value = key === "features" ? (idPkg.features || []).join("\n") : (idPkg[key] || "");
+    });
+    $$("[data-pkg-en]").forEach(function (field) {
+      const key = field.dataset.pkgEn;
+      field.value = key === "features" ? (enPkg.features || []).join("\n") : (enPkg[key] || "");
+    });
+    $$("[data-pkg-icon]").forEach(function (field) { field.value = idPkg.icon || "◇"; });
+    $$("[data-pkg-flag]").forEach(function (field) { field.checked = Boolean(idPkg.featured); });
+    $("#packageEditor").classList.add("open");
+    $("#packageEditor").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function savePackage() {
+    const build = function (prefix) {
+      const values = { features: [] };
+      $$("[data-pkg-" + prefix + "]").forEach(function (field) {
+        const key = field.dataset["pkg" + prefix.charAt(0).toUpperCase() + prefix.slice(1)];
+        if (key === "features") {
+          values.features = field.value.split("\n").map(function (line) { return line.trim(); }).filter(Boolean);
+        } else {
+          values[key] = field.value.trim();
+        }
+      });
+      return values;
+    };
+
+    const idPkg = build("id");
+    const enPkg = build("en");
+    if (!idPkg.name) {
+      $("#saveStatus").textContent = "Nama paket wajib diisi.";
+      return;
+    }
+    const idCurrent = packageIndex >= 0 ? locale("id").packages[packageIndex] : null;
+    const enCurrent = packageIndex >= 0 ? locale("en").packages[packageIndex] : null;
+    const icon = ($("[data-pkg-icon]") || {}).value || "◇";
+    const featured = Boolean(($("[data-pkg-flag]") || {}).checked);
+
+    idPkg.id = idCurrent ? idCurrent.id : "pkg-" + Date.now().toString(36);
+    enPkg.id = idPkg.id;
+    [idPkg, enPkg].forEach(function (pkg) { pkg.icon = icon; pkg.featured = featured; });
+    if (!enPkg.name) enPkg.name = autoTranslate(idPkg.name);
+
+    if (packageIndex < 0) {
+      locale("id").packages.push(idPkg);
+      locale("en").packages.push(enPkg);
+    } else {
+      locale("id").packages[packageIndex] = idPkg;
+      locale("en").packages[packageIndex] = enPkg;
+    }
+
+    $("#packageEditor").classList.remove("open");
+    $("#saveStatus").textContent = "Paket diperbarui. Jangan lupa simpan semua perubahan.";
+    renderPackages();
+  }
+
+  function openTestimonialEditor(index) {
+    testimonialIndex = index;
+    const idItem = index < 0 ? { name: "", role: "", initials: "", quote: "", rating: 5 } : locale("id").testimonials[index];
+    const enItem = index < 0 ? { name: "", role: "", initials: "", quote: "", rating: 5 } : (locale("en").testimonials[index] || {});
+
+    $("#testimonialEditorTitle").textContent = index < 0 ? "Testimoni baru" : "Ubah testimoni";
+    $$("[data-testi-id]").forEach(function (field) { field.value = idItem[field.dataset.testiId] || ""; });
+    $$("[data-testi-en]").forEach(function (field) { field.value = enItem[field.dataset.testiEn] || ""; });
+    $$("[data-testi-common]").forEach(function (field) {
+      field.value = idItem[field.dataset.testiCommon] !== undefined ? String(idItem[field.dataset.testiCommon]) : "";
+    });
+    $("#testimonialEditor").classList.add("open");
+    $("#testimonialEditor").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function saveTestimonial() {
+    const build = function (prefix) {
+      const values = {};
+      $$("[data-testi-" + prefix + "]").forEach(function (field) {
+        const key = field.dataset["testi" + prefix.charAt(0).toUpperCase() + prefix.slice(1)];
+        values[key] = field.value.trim();
+      });
+      return values;
+    };
+
+    const idItem = build("id");
+    const enItem = build("en");
+    if (!idItem.name || !idItem.quote) {
+      $("#saveStatus").textContent = "Nama dan isi testimoni wajib diisi.";
+      return;
+    }
+    const common = {};
+    $$("[data-testi-common]").forEach(function (field) { common[field.dataset.testiCommon] = field.value.trim(); });
+    const idCurrent = testimonialIndex >= 0 ? locale("id").testimonials[testimonialIndex] : null;
+    const enCurrent = testimonialIndex >= 0 ? locale("en").testimonials[testimonialIndex] : null;
+
+    [idItem, enItem].forEach(function (item) {
+      item.initials = (common.initials || idItem.name.slice(0, 2)).toUpperCase().slice(0, 3);
+      item.rating = Number(common.rating) || 5;
+    });
+    idItem.id = idCurrent ? idCurrent.id : "testi-" + Date.now().toString(36);
+    enItem.id = idItem.id;
+    if (!enItem.name) enItem.name = autoTranslate(idItem.name);
+    if (!enItem.quote) enItem.quote = autoTranslate(idItem.quote);
+
+    if (testimonialIndex < 0) {
+      locale("id").testimonials.push(idItem);
+      locale("en").testimonials.push(enItem);
+    } else {
+      locale("id").testimonials[testimonialIndex] = idItem;
+      locale("en").testimonials[testimonialIndex] = enItem;
+    }
+
+    $("#testimonialEditor").classList.remove("open");
+    $("#saveStatus").textContent = "Testimoni diperbarui. Jangan lupa simpan semua perubahan.";
+    renderTestimonials();
+  }
+
+  async function enterApp() {
+    show("app");
+    try {
+      data = await api("/api/data");
+      fillProfile();
+      renderPackages();
+      renderTestimonials();
+      renderUiList();
+      $("#saveStatus").textContent = "";
+    } catch (error) {
+      alertBox("#loginAlert", "Gagal memuat data: " + error.message, "error");
+      show("login");
+    }
+  }
+
+  function stopCountdown() {
+    if (countdown) {
+      window.clearInterval(countdown);
+      countdown = null;
+    }
+  }
+
+  function startCountdown(seconds) {
+    stopCountdown();
+    let remaining = Math.max(1, Number(seconds) || 1);
+    const buttonNode = $("#loginButton");
+    function tick() {
+      buttonNode.textContent = "Coba lagi dalam " + remaining + " dtk";
+      buttonNode.disabled = true;
+      remaining -= 1;
+      if (remaining < 0) {
+        stopCountdown();
+        buttonNode.disabled = false;
+        buttonNode.textContent = "Masuk";
+      }
+    }
+    tick();
+    countdown = window.setInterval(tick, 1000);
+  }
+
+  async function onLogin(event) {
+    event.preventDefault();
+    const buttonNode = $("#loginButton");
+    buttonNode.disabled = true;
+    buttonNode.textContent = "Memeriksa...";
+    alertBox("#loginAlert", "", "");
+
+    try {
+      const result = await api("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: $("#adminPassword").value })
+      });
+      csrf = result.csrf;
+      $("#adminPassword").value = "";
+      buttonNode.textContent = "Masuk";
+      buttonNode.disabled = false;
+      stopCountdown();
+      await enterApp();
+    } catch (error) {
+      buttonNode.textContent = "Masuk";
+      buttonNode.disabled = false;
+      if (error.detail && error.detail.error === "locked") {
+        alertBox("#loginAlert", "Terlalu banyak percobaan gagal. Akses dikunci sementara.", "error");
+        startCountdown(error.detail.retryAfter);
+      } else if (error.detail && error.detail.error === "invalid_password") {
+        alertBox("#loginAlert", "Password salah. Sisa percobaan: " + error.detail.remaining + ".", "error");
+      } else {
+        alertBox("#loginAlert", "Tidak dapat masuk. Pastikan server admin berjalan.", "error");
+      }
+    }
+  }
+
+  async function saveAll() {
+    const status = $("#saveStatus");
+    if (!data || !csrf) {
+      status.textContent = "Sesi berakhir. Silakan masuk kembali.";
+      return;
+    }
+    collectProfile();
+    collectUi();
+    status.textContent = "Menyimpan...";
+    try {
+      await api("/api/data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        body: JSON.stringify(data)
+      });
+      status.textContent = "Berhasil disimpan. Kedua versi bahasa langsung dipakai halaman publik.";
+    } catch (error) {
+      status.textContent = "Gagal menyimpan: " + error.message;
+    }
+  }
+
+  async function logout() {
+    try { await api("/api/logout", { method: "POST" }); } catch (error) {}
+    csrf = null;
+    packageIndex = -1;
+    testimonialIndex = -1;
+    $("#adminPassword").value = "";
+    alertBox("#loginAlert", "", "");
+    show("login");
+  }
+
+  function bindEvents() {
+    $("#adminLangToggle").addEventListener("click", function () {
+      localStorage.setItem("skylabs_lang", lang === "id" ? "en" : "id");
+      window.location.reload();
+    });
+    $("#loginForm").addEventListener("submit", onLogin);
+    $("#showPassword").addEventListener("change", function () {
+      $("#adminPassword").type = this.checked ? "text" : "password";
+    });
+    $$(".admin-tab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        $$(".admin-tab").forEach(function (item) { item.classList.remove("active"); });
+        $$(".admin-panel").forEach(function (panel) { panel.classList.remove("active"); });
+        tab.classList.add("active");
+        $("#panel-" + tab.dataset.tab).classList.add("active");
+      });
+    });
+    $("#addPackage").addEventListener("click", function () { openPackageEditor(-1); });
+    $("#savePackage").addEventListener("click", savePackage);
+    $("#autoPackage").addEventListener("click", function () { autoFill("pkg"); });
+    $("#cancelPackage").addEventListener("click", function () { $("#packageEditor").classList.remove("open"); });
+    $("#addTestimonial").addEventListener("click", function () { openTestimonialEditor(-1); });
+    $("#saveTestimonial").addEventListener("click", saveTestimonial);
+    $("#autoTestimonial").addEventListener("click", function () { autoFill("testi"); });
+    $("#cancelTestimonial").addEventListener("click", function () { $("#testimonialEditor").classList.remove("open"); });
+    $("#autoProfile").addEventListener("click", function () { autoFill("profile"); });
+    $("#autoUi").addEventListener("click", function () {
+      $$("[data-ui-lang=\"en\"]").forEach(function (field) {
+        if (field.value) return;
+        field.value = autoTranslate(field.dataset.uiKey);
+      });
+      $("#saveStatus").textContent = "Terjemahan otomatis diisi. Periksa kembali hasilnya sebelum menyimpan.";
+    });
+    $("#uiSearch").addEventListener("input", renderUiList);
+    $("#saveAll").addEventListener("click", saveAll);
+    $("#logout").addEventListener("click", logout);
+  }
+
+  document.addEventListener("DOMContentLoaded", async function () {
+    bindEvents();
+    applyAdminTranslations();
+    try {
+      const session = await api("/api/session");
+      if (session.authenticated) {
+        csrf = session.csrf;
+        await enterApp();
+      } else {
+        show("login");
+      }
+    } catch (error) {
+      show("locked");
+    }
+  });
+})();
