@@ -15,7 +15,7 @@ NODE_MAJOR=22
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y ca-certificates curl git nginx openssl ufw
+apt-get install -y ca-certificates certbot curl git nginx openssl python3-certbot-nginx ufw
 curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash -
 apt-get install -y nodejs
 
