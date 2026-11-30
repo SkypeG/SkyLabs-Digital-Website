@@ -14,6 +14,14 @@ ENV_FILE="/etc/skylabs.env"
 NODE_MAJOR=22
 
 export DEBIAN_FRONTEND=noninteractive
+for source_file in /etc/apt/sources.list.d/*.list; do
+  [[ -f "${source_file}" ]] || continue
+  first_line="$(head -n 1 "${source_file}")"
+  case "${first_line}" in
+    deb*|deb-src*|"#"*|"") ;;
+    *) mv "${source_file}" "${source_file}.disabled" ;;
+  esac
+done
 apt-get update
 apt-get install -y ca-certificates certbot curl git nginx openssl python3-certbot-nginx ufw
 curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash -
