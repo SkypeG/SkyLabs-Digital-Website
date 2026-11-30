@@ -34,7 +34,7 @@ fi
 if [[ ! -d "${APP_DIR}/.git" ]]; then
   git clone "${REPO_URL}" "${APP_DIR}"
 else
-  git -C "${APP_DIR}" pull --ff-only
+  git -c safe.directory="${APP_DIR}" -C "${APP_DIR}" pull --ff-only
 fi
 
 install -d -o "${APP_USER}" -g "${APP_USER}" "${APP_DIR}/data"
