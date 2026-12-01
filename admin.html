@@ -122,11 +122,43 @@
               <button class="btn btn-outline btn-sm" type="button" id="autoProfile">Auto isi EN</button>
             </div>
             <div class="admin-form-grid">
+              <div class="admin-field full">
+                <label>Foto profil</label>
+                <div class="photo-editor">
+                  <div class="photo-preview" id="photoPreview">
+                    <img id="photoPreviewImg" alt="" hidden>
+                    <span id="photoPreviewInitials">RA</span>
+                  </div>
+                  <div class="photo-editor-controls">
+                    <input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp">
+                    <input type="text" id="photoUrl" placeholder="https://... atau /uploads/...">
+                    <button class="btn btn-ghost btn-sm" type="button" id="clearPhoto">Hapus foto</button>
+                    <p class="admin-note">Unggah foto PNG/JPG/WebP maksimal 3 MB atau tempel URL foto. Foto tampil di kartu portofolio.</p>
+                  </div>
+                </div>
+              </div>
               <div class="admin-field full"><label>Nama Anda</label><div class="lang-inputs"><input type="text" data-profile-id="owner"><input type="text" data-profile-en="owner" placeholder="English"></div></div>
               <div class="admin-field full"><label>Peran</label><div class="lang-inputs"><input type="text" data-profile-id="role"><input type="text" data-profile-en="role" placeholder="English"></div></div>
               <div class="admin-field full"><label>Lokasi</label><div class="lang-inputs"><input type="text" data-profile-id="location"><input type="text" data-profile-en="location" placeholder="English"></div></div>
               <div class="admin-field full"><label>Tagline beranda</label><div class="lang-inputs"><textarea data-profile-id="tagline" rows="2"></textarea><textarea data-profile-en="tagline" rows="2" placeholder="English"></textarea></div></div>
               <div class="admin-field full"><label>Pengantar beranda</label><div class="lang-inputs"><textarea data-profile-id="intro" rows="3"></textarea><textarea data-profile-en="intro" rows="3" placeholder="English"></textarea></div></div>
+              <div class="admin-field full">
+                <label>Keahlian &amp; logo</label>
+                <div class="admin-list" id="skillList"></div>
+                <button class="btn btn-outline btn-sm" type="button" id="addSkill">+ Tambah Keahlian</button>
+                <p class="admin-note">Isi nama keahlian dan ikon. Ikon bisa berupa slug Simple Icons (contoh: arduino, espressif, python) atau URL logo.</p>
+              </div>
+              <div class="admin-field full">
+                <label>Pendidikan</label>
+                <div class="admin-list" id="educationList"></div>
+                <button class="btn btn-outline btn-sm" type="button" id="addEducation">+ Tambah Pendidikan</button>
+              </div>
+              <div class="admin-field full">
+                <label>Pengalaman &amp; Organisasi</label>
+                <div class="admin-list" id="experienceList"></div>
+                <button class="btn btn-outline btn-sm" type="button" id="addExperience">+ Tambah Pengalaman</button>
+                <p class="admin-note">Versi Inggris diterjemahkan otomatis dari teks Indonesia saat disimpan.</p>
+              </div>
               <div class="admin-field full"><label>Tautan Discord</label><input type="url" data-link="discord" placeholder="https://discord.gg/username"></div>
               <div class="admin-field full"><label>Tautan Linktree</label><input type="url" data-link="linktree" placeholder="https://linktr.ee/username"></div>
               <div class="admin-field full"><label>Tautan GitHub</label><input type="url" data-link="github" placeholder="https://github.com/SkypeG"></div>

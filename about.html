@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Tentang Muhammad Rizky Akbar (@SkypeG) dan perjalanan di balik SkyLabs Digital.">
-  <title>Tentang Saya — SkyLabs Digital</title>
+  <meta name="description" content="Portofolio Muhammad Rizky Akbar (@SkypeG) — Full-Stack Web Developer & AI Builder di balik SkyLabs Digital. Lihat profil, keahlian, dan karya pilihan.">
+  <title>Portofolio — Muhammad Rizky Akbar (@SkypeG)</title>
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -17,53 +17,114 @@
   <header class="site-header" id="siteHeader"><div class="container header-inner" id="headerInner"></div></header>
 
   <main>
-    <section class="page-hero">
-      <div class="container">
-        <span class="eyebrow">Tentang SkyLabs Digital</span>
-        <h1>Orang di balik <em>layar</em>.</h1>
-        <p>Kenali perjalanan, pendekatan, dan hal-hal yang saya bangun di SkyLabs Digital.</p>
-      </div>
-    </section>
+    <section class="portfolio-hero">
+      <div class="container portfolio-hero-grid">
+        <div class="portfolio-intro reveal">
+          <span class="eyebrow">Portofolio · <span id="portfolioHandle">@SkypeG</span></span>
+          <h1 class="portfolio-name" id="portfolioName">Muhammad Rizky Akbar</h1>
+          <p class="portfolio-role" id="portfolioRole">Full-Stack Web Developer &amp; AI Builder</p>
+          <p class="portfolio-tagline" id="portfolioTagline"></p>
+          <div class="portfolio-actions">
+            <a class="btn btn-primary" href="contact.html">Hubungi Saya <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline" href="#karya">Lihat Karya</a>
+            <button class="btn btn-outline" type="button" id="printCv">Unduh CV</button>
+          </div>
+          <div class="portfolio-socials">
+            <a class="social-pill" href="#" data-social="github">GitHub</a>
+            <a class="social-pill" href="#" data-social="discord">Discord</a>
+            <a class="social-pill" href="#" data-social="linktree">Linktree</a>
+            <a class="social-pill" href="#" data-social="email">Email</a>
+          </div>
+          <ul class="portfolio-meta">
+            <li><span>Lokasi</span><strong id="portfolioLocation">Bogor, Indonesia</strong></li>
+            <li><span>Fokus</span><strong>Web App · Backend · AI</strong></li>
+          </ul>
+        </div>
 
-    <section class="section">
-      <div class="container about-layout">
-        <aside class="identity-card reveal">
-          <div class="identity-avatar">RA</div>
+        <aside class="portfolio-card reveal">
+          <div class="portfolio-avatar-wrap">
+            <div class="identity-avatar portfolio-avatar">
+              <img id="profilePhoto" alt="" hidden>
+              <span id="profileInitials">RA</span>
+            </div>
+          </div>
           <h2 id="profileOwner">Muhammad Rizky Akbar</h2>
           <p class="identity-role" id="profileRole">Full-Stack Web Developer &amp; AI Builder</p>
+          <p class="portfolio-location" id="profileLocation">Bogor, Indonesia</p>
           <div class="identity-line"></div>
-          <dl class="identity-facts">
-            <div><dt>Lokasi</dt><dd id="profileLocation">Bogor, Indonesia</dd></div>
-            <div><dt>Fokus</dt><dd>Web App, Backend &amp; Otomasi AI</dd></div>
-            <div><dt>GitHub</dt><dd><a id="aboutGithub" href="https://github.com/SkypeG" target="_blank" rel="noopener noreferrer">@SkypeG</a></dd></div>
-            <div><dt>Kontak</dt><dd>Discord, Email &amp; GitHub</dd></div>
-          </dl>
+          <div class="portfolio-stats" id="aboutStats"></div>
           <a class="btn btn-primary btn-block" href="contact.html">Hubungi Saya</a>
           <p class="fine-print">Siswa SMPN 1 Kota Bogor · Pengembang di balik SkyLabs Digital (@SkypeG).</p>
         </aside>
+      </div>
+    </section>
 
-        <div class="about-main">
-          <div class="prose reveal">
-            <span class="eyebrow">Perkenalan</span>
-            <h2>Membangun solusi digital dari masalah nyata.</h2>
-            <div id="aboutParagraphs"></div>
+    <section class="section" id="tentang">
+      <div class="container portfolio-about">
+        <div class="prose reveal">
+          <span class="eyebrow">Perkenalan</span>
+          <h2>Membangun solusi digital dari masalah nyata.</h2>
+          <div id="aboutParagraphs"></div>
+        </div>
+        <div class="portfolio-highlights reveal">
+          <span class="eyebrow">Sekilas</span>
+          <ul class="highlight-list">
+            <li>
+              <span class="highlight-icon">◇</span>
+              <div><strong>Full-Stack</strong><p>Antarmuka responsif dan backend Node.js dengan database SQLite.</p></div>
+            </li>
+            <li>
+              <span class="highlight-icon">✦</span>
+              <div><strong>AI &amp; Otomasi</strong><p>Integrasi Gemini AI dan API untuk pekerjaan yang lebih cepat.</p></div>
+            </li>
+            <li>
+              <span class="highlight-icon">▣</span>
+              <div><strong>Security-first</strong><p>Autentikasi, sesi aman, dan validasi data sejak awal.</p></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft" id="keahlian">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Keahlian</span><h2>Teknologi yang saya gunakan.</h2></div>
+          <a class="text-link" href="services.html">Lihat layanan <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="skill-list" id="aboutSkills"></div>
+      </div>
+    </section>
+
+    <section class="section" id="pengalaman">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Perjalanan</span><h2>Pengalaman &amp; organisasi.</h2></div>
+        </div>
+        <div class="cv-grid">
+          <div class="cv-column">
+            <h3>Pengalaman &amp; Organisasi</h3>
+            <div class="timeline" id="aboutExperience"></div>
           </div>
-          <div class="stats-row" id="aboutStats"></div>
-          <div class="reveal">
-            <span class="eyebrow">Keahlian</span>
-            <h2>Teknologi yang saya gunakan.</h2>
-            <div class="skill-list" id="aboutSkills"></div>
-          </div>
-          <div class="reveal">
-            <span class="eyebrow">Karya pilihan</span>
-            <h2>Proyek yang sudah saya bangun.</h2>
-            <div class="project-grid project-grid-compact" id="aboutProjects"></div>
+          <div class="cv-column">
+            <h3>Pendidikan</h3>
+            <div class="timeline" id="aboutEducation"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section section-soft">
+    <section class="section section-soft" id="karya">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Karya pilihan</span><h2>Proyek yang sudah saya bangun.</h2></div>
+          <a class="text-link" id="aboutGithub" href="https://github.com/SkypeG" target="_blank" rel="noopener noreferrer">Lihat GitHub <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="project-grid" id="aboutProjects"></div>
+      </div>
+    </section>
+
+    <section class="section">
       <div class="container">
         <div class="section-heading">
           <div><span class="eyebrow">Prinsip kerja</span><h2>Empat hal yang saya pegang.</h2></div>
@@ -75,8 +136,16 @@
     <section class="section section-cta">
       <div class="container">
         <div class="cta-panel reveal">
-          <div><span class="eyebrow">Langkah berikutnya</span><h2>Mau mendiskusikan proyek Anda?</h2><p>Buka halaman kontak untuk terhubung lewat Discord, Email, GitHub, atau Linktree.</p></div>
-          <a class="btn btn-light" href="contact.html">Ke Halaman Kontak</a>
+          <div>
+            <span class="eyebrow">Mari terhubung</span>
+            <h2>Tertarik bekerja sama?</h2>
+            <p>Simpan profil ini, lalu hubungi saya lewat Discord, Email, GitHub, atau Linktree untuk mulai berdiskusi.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-light" href="contact.html">Hubungi Saya <span aria-hidden="true">→</span></a>
+            <a class="text-link cta-github" href="#" data-social="github">GitHub</a>
+            <a class="text-link cta-github" href="#" data-social="linktree">Linktree</a>
+          </div>
         </div>
       </div>
     </section>

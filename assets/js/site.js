@@ -47,6 +47,56 @@
     return "mailto:" + cleaned;
   }
 
+  const skillIconAliases = {
+    "html & css": "html5",
+    "html": "html5",
+    "css": "css3",
+    "tailwind css": "tailwindcss",
+    "javascript": "javascript",
+    "node.js": "nodedotjs",
+    "express.js": "express",
+    "sqlite": "sqlite",
+    "python & flask": "python",
+    "python": "python",
+    "flask": "flask",
+    "gemini ai api": "googlegemini",
+    "arduino": "arduino",
+    "esp32": "espressif",
+    "ui/ux & pwa": "pwa",
+    "git & security": "git"
+  };
+
+  function skillIconUrl(icon, name) {
+    const value = String(icon || "").trim();
+    if (value) {
+      if (/^https?:\/\//i.test(value)) return value;
+      if (value.charAt(0) === "/" || /^assets\//i.test(value)) return value;
+      if (/^[a-z0-9._+-]+$/i.test(value)) return "https://cdn.simpleicons.org/" + encodeURIComponent(value) + "/355872";
+    }
+    const alias = skillIconAliases[String(name || "").toLowerCase()];
+    return alias ? "https://cdn.simpleicons.org/" + alias + "/355872" : "";
+  }
+
+  function skillName(skill) {
+    return typeof skill === "string" ? skill : (skill && skill.name) || "";
+  }
+
+  function mergeData(remote) {
+    if (!remote || !remote.id || !remote.en) return defaults;
+    const merged = Object.assign({}, defaults, remote);
+    merged.ui = Object.assign({}, defaults.ui, remote.ui || {});
+    merged.ui.id = Object.assign({}, defaults.ui.id, (remote.ui && remote.ui.id) || {});
+    merged.ui.en = Object.assign({}, defaults.ui.en, (remote.ui && remote.ui.en) || {});
+    ["id", "en"].forEach(function (name) {
+      const base = defaults[name] || {};
+      const incoming = remote[name] || {};
+      merged[name] = Object.assign({}, base, incoming);
+      merged[name].profile = Object.assign({}, base.profile, incoming.profile || {});
+      merged[name].links = Object.assign({}, base.links, incoming.links || {});
+    });
+    return merged;
+  }
+
   function autoTranslate(text) {
     const input = String(text || "").trim();
     if (!input) return "";
@@ -367,6 +417,19 @@
     items.forEach(function (item) { target.appendChild(testimonialCard(item)); });
   }
 
+  function renderTimeline(targetId, items) {
+    const target = clear(targetId);
+    if (!target || !Array.isArray(items)) return;
+    items.forEach(function (item) {
+      const row = el("div", "timeline-item");
+      if (item.period) row.appendChild(el("span", "timeline-period", item.period));
+      if (item.title) row.appendChild(el("h3", "", item.title));
+      if (item.org) row.appendChild(el("p", "timeline-org", item.org));
+      if (item.description) row.appendChild(el("p", "timeline-text", item.description));
+      target.appendChild(row);
+    });
+  }
+
   function renderAbout() {
     const paragraphs = clear("aboutParagraphs");
     if (paragraphs && Array.isArray(content.profile.about)) {
@@ -374,8 +437,26 @@
     }
     const skills = clear("aboutSkills");
     if (skills && Array.isArray(content.profile.skills)) {
-      content.profile.skills.forEach(function (skill) { skills.appendChild(el("span", "skill-chip", skill)); });
+      content.profile.skills.forEach(function (skill) {
+        const name = skillName(skill);
+        if (!name) return;
+        const chip = el("span", "skill-chip");
+        const logoUrl = skillIconUrl(skill && skill.icon, name);
+        if (logoUrl) {
+          const logo = el("img", "skill-logo");
+          logo.src = logoUrl;
+          logo.alt = "";
+          logo.loading = "lazy";
+          logo.setAttribute("aria-hidden", "true");
+          logo.addEventListener("error", function () { logo.remove(); });
+          chip.appendChild(logo);
+        }
+        chip.appendChild(el("span", "skill-name", name));
+        skills.appendChild(chip);
+      });
     }
+    renderTimeline("aboutExperience", content.profile.experience);
+    renderTimeline("aboutEducation", content.profile.education);
     const principles = clear("aboutPrinciples");
     if (principles && Array.isArray(content.profile.principles)) {
       content.profile.principles.forEach(function (item, index) {
@@ -419,6 +500,29 @@
     if (aboutGithub) aboutGithub.href = githubUrl;
     const homeGithubLink = document.getElementById("homeGithubLink");
     if (homeGithubLink) homeGithubLink.href = githubUrl;
+
+    const socialMap = {
+      github: githubUrl,
+      discord: safeUrl(content.links && content.links.discord),
+      linktree: safeUrl(content.links && content.links.linktree),
+      email: safeMailto(emailValue)
+    };
+    document.querySelectorAll("[data-social]").forEach(function (node) {
+      const key = node.getAttribute("data-social");
+      const href = socialMap[key];
+      if (!href || href === "#") {
+        node.setAttribute("aria-disabled", "true");
+        return;
+      }
+      node.href = href;
+      if (key === "email") {
+        node.removeAttribute("target");
+        node.removeAttribute("rel");
+      } else {
+        node.target = "_blank";
+        node.rel = "noopener noreferrer";
+      }
+    });
   }
 
   function renderIdentitas() {
@@ -427,6 +531,33 @@
     fill("profileOwner", displayFullName);
     fill("profileRole", content.profile.role);
     fill("profileLocation", content.profile.location);
+    fill("portfolioName", displayFullName);
+    fill("portfolioHandle", (content.profile && content.profile.handle) || "@SkypeG");
+    fill("portfolioRole", content.profile.role);
+    fill("portfolioTagline", content.profile.tagline);
+    fill("portfolioLocation", content.profile.location);
+    const photo = document.getElementById("profilePhoto");
+    const initials = document.getElementById("profileInitials");
+    if (photo && initials) {
+      const photoUrl = content.profile.photo ? safeUrl(content.profile.photo) : "";
+      if (photoUrl && photoUrl !== "#") {
+        photo.addEventListener("load", function () {
+          photo.hidden = false;
+          initials.hidden = true;
+        });
+        photo.addEventListener("error", function () {
+          photo.hidden = true;
+          photo.removeAttribute("src");
+          initials.hidden = false;
+        });
+        photo.src = photoUrl;
+        photo.alt = displayFullName;
+      } else {
+        photo.hidden = true;
+        photo.removeAttribute("src");
+        initials.hidden = false;
+      }
+    }
     fill("heroTagline", content.profile.tagline);
     fill("heroIntro", content.profile.intro);
     fill("ownerName", displayOwner);
@@ -525,10 +656,7 @@
       if (response.ok) {
         const remote = await response.json();
         if (remote && remote.id && remote.en) {
-          data = Object.assign({}, defaults, remote);
-          data.ui = Object.assign({}, defaults.ui, remote.ui || {});
-          data.ui.id = Object.assign({}, defaults.ui.id, (remote.ui && remote.ui.id) || {});
-          data.ui.en = Object.assign({}, defaults.ui.en, (remote.ui && remote.ui.en) || {});
+          data = mergeData(remote);
           content = data[lang] || data.id;
         }
       }
@@ -543,5 +671,9 @@
     await loadData();
     renderEverything();
     initScroll();
+    const printButton = document.getElementById("printCv");
+    if (printButton) {
+      printButton.addEventListener("click", function () { window.print(); });
+    }
   });
 })();

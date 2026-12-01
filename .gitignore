@@ -1,5 +1,6 @@
 data/auth.json
 data/site.json
+data/uploads/
 data/*.tmp
 node_modules/
 .env

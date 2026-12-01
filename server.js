@@ -8,6 +8,7 @@ const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, "data");
 const DATA_FILE = path.join(DATA_DIR, "site.json");
 const AUTH_FILE = path.join(DATA_DIR, "auth.json");
+const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 const DEFAULT_SOURCE = path.join(ROOT, "assets", "js", "site-data.js");
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "127.0.0.1";
@@ -28,7 +29,19 @@ const mimeTypes = {
   ".js": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
   ".ico": "image/x-icon"
+};
+
+const imageExtensions = {
+  png: ".png",
+  jpeg: ".jpg",
+  webp: ".webp",
+  gif: ".gif"
 };
 
 const sessions = new Map();
@@ -36,7 +49,7 @@ const attempts = new Map();
 
 function securityHeaders() {
   return {
-    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
@@ -169,13 +182,14 @@ function cookieValue(name, value, maxAge, req) {
   return name + "=" + value + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=" + maxAge + (secure ? "; Secure" : "");
 }
 
-function parseBody(req) {
+function parseBody(req, maxBytes) {
+  const limit = Number(maxBytes) || 65536;
   return new Promise(function (resolve, reject) {
     let size = 0;
     const chunks = [];
     req.on("data", function (chunk) {
       size += chunk.length;
-      if (size > 65536) {
+      if (size > limit) {
         reject(new Error("too_large"));
         req.destroy();
         return;
@@ -217,6 +231,38 @@ function validUrl(value) {
   } catch (error) {
     return "";
   }
+}
+
+function validImageUrl(value) {
+  const text = clean(value, 400);
+  if (!text) return "";
+  if (/^\/uploads\/[a-z0-9._-]+\.(png|jpe?g|webp|gif)$/i.test(text)) return text;
+  if (/^assets\/[a-z0-9/_-]+\.(png|jpe?g|webp|gif|svg)$/i.test(text)) return text;
+  return validUrl(text);
+}
+
+function validIcon(value) {
+  const text = clean(value, 300);
+  if (!text) return "";
+  if (/^[a-z0-9._+-]{1,60}$/i.test(text)) return text;
+  if (/^assets\/[a-z0-9/_-]+\.(png|jpe?g|webp|gif|svg)$/i.test(text)) return text;
+  return validUrl(text);
+}
+
+function imageFromDataUrl(value) {
+  const text = typeof value === "string" ? value : "";
+  const match = text.match(/^data:image\/(png|jpeg|webp|gif);base64,([a-z0-9+/=]+)$/i);
+  if (!match) return null;
+  const type = match[1].toLowerCase();
+  const buffer = Buffer.from(match[2], "base64");
+  if (!buffer.length || buffer.length > 3 * 1024 * 1024) return null;
+  const png = buffer.length > 8 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+  const jpeg = buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const gif = buffer.length > 6 && buffer.slice(0, 3).toString("ascii") === "GIF";
+  const webp = buffer.length > 12 && buffer.slice(0, 4).toString("ascii") === "RIFF" && buffer.slice(8, 12).toString("ascii") === "WEBP";
+  const valid = (type === "png" && png) || (type === "jpeg" && jpeg) || (type === "gif" && gif) || (type === "webp" && webp);
+  if (!valid) return null;
+  return { buffer: buffer, ext: imageExtensions[type] };
 }
 
 function autoTranslateEn(base, text, max) {
@@ -271,6 +317,7 @@ function normalizeLocale(input, fallback, base, isEn) {
     owner: pickText(profileInput.owner, profileSource.owner, base, isEn, 60) || base.id.profile.owner,
     fullName: pickText(profileInput.fullName, profileSource.fullName, base, isEn, 80) || base.id.profile.fullName,
     handle: pickText(profileInput.handle, profileSource.handle, base, false, 40) || base.id.profile.handle,
+    photo: validImageUrl(profileInput.photo !== undefined ? profileInput.photo : profileSource.photo),
     role: pickText(profileInput.role, profileSource.role, base, isEn, 100) || base.id.profile.role,
     location: pickText(profileInput.location, profileSource.location, base, isEn, 100) || base.id.profile.location,
     tagline: pickText(profileInput.tagline, profileSource.tagline, base, isEn, 200) || base.id.profile.tagline,
@@ -291,8 +338,30 @@ function normalizeLocale(input, fallback, base, isEn) {
       };
     }, 10),
     skills: pickArray(profileInput, profileSource, "skills", base, isEn, function (item, fb, b, en) {
-      return pickText(item, typeof fb === "string" ? fb : "", b, en, 50);
-    }, 20)
+      const itemObject = item && typeof item === "object" ? item : {};
+      const fallbackObject = fb && typeof fb === "object" ? fb : {};
+      const fallbackName = typeof fb === "string" ? fb : fallbackObject.name;
+      const rawName = typeof item === "string" ? item : itemObject.name;
+      const name = pickText(rawName, fallbackName, b, en, 50);
+      const icon = validIcon(itemObject.icon !== undefined ? itemObject.icon : fallbackObject.icon);
+      return name ? { name: name, icon: icon || "" } : "";
+    }, 30),
+    education: pickArray(profileInput, profileSource, "education", base, isEn, function (item, fb, b, en) {
+      return {
+        period: pickText(item.period, fb.period, b, false, 40),
+        title: pickText(item.title, fb.title, b, en, 100),
+        org: pickText(item.org, fb.org, b, en, 100),
+        description: pickText(item.description, fb.description, b, en, 300)
+      };
+    }, 12),
+    experience: pickArray(profileInput, profileSource, "experience", base, isEn, function (item, fb, b, en) {
+      return {
+        period: pickText(item.period, fb.period, b, false, 40),
+        title: pickText(item.title, fb.title, b, en, 100),
+        org: pickText(item.org, fb.org, b, en, 100),
+        description: pickText(item.description, fb.description, b, en, 300)
+      };
+    }, 12)
   };
 
   return {
@@ -402,6 +471,23 @@ function currentData() {
   return readJsonFile(DATA_FILE) || defaults();
 }
 
+function serveUpload(res, filename) {
+  if (!/^[a-z0-9._-]+\.(png|jpe?g|webp|gif)$/i.test(filename)) {
+    sendJson(res, 404, { error: "not_found" });
+    return;
+  }
+  const file = path.join(UPLOADS_DIR, filename);
+  fs.readFile(file, function (error, content) {
+    if (error) {
+      sendJson(res, 404, { error: "not_found" });
+      return;
+    }
+    send(res, 200, content, mimeTypes[path.extname(file).toLowerCase()] || "application/octet-stream", {
+      "Cache-Control": "public, max-age=31536000, immutable"
+    });
+  });
+}
+
 function serveStatic(req, res, pathname) {
   const route = pathname === "/" ? "/index.html" : pathname;
   if (!allowedFiles.has(route)) {
@@ -491,6 +577,43 @@ const server = http.createServer(async function (req, res) {
     return;
   }
 
+  if (req.method === "POST" && pathname === "/api/upload") {
+    const session = sessionFromRequest(req);
+    if (!session) {
+      sendJson(res, 401, { error: "unauthorized" });
+      return;
+    }
+    if (req.headers["x-csrf-token"] !== session.csrf) {
+      sendJson(res, 403, { error: "invalid_csrf" });
+      return;
+    }
+
+    let body;
+    try {
+      body = await parseBody(req, 5 * 1024 * 1024);
+    } catch (error) {
+      sendJson(res, 400, { error: error.message === "too_large" ? "too_large" : "invalid_request" });
+      return;
+    }
+
+    const image = imageFromDataUrl(body && body.dataUrl);
+    if (!image) {
+      sendJson(res, 400, { error: "invalid_image" });
+      return;
+    }
+
+    const filename = "profile-" + crypto.randomBytes(12).toString("hex") + image.ext;
+    try {
+      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+      fs.writeFileSync(path.join(UPLOADS_DIR, filename), image.buffer, { mode: 0o644 });
+    } catch (error) {
+      sendJson(res, 500, { error: "upload_failed" });
+      return;
+    }
+    sendJson(res, 200, { ok: true, url: "/uploads/" + filename });
+    return;
+  }
+
   if (req.method === "POST" && pathname === "/api/data") {
     const session = sessionFromRequest(req);
     if (!session) {
@@ -528,6 +651,16 @@ const server = http.createServer(async function (req, res) {
       return;
     }
     sendJson(res, 200, { ok: true, savedAt: new Date().toISOString() });
+    return;
+  }
+
+  if ((req.method === "GET" || req.method === "HEAD") && pathname.indexOf("/uploads/") === 0) {
+    const filename = pathname.slice("/uploads/".length);
+    if (!filename || filename.indexOf("/") !== -1) {
+      sendJson(res, 404, { error: "not_found" });
+      return;
+    }
+    serveUpload(res, filename);
     return;
   }
 

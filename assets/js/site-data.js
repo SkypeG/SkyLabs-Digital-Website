@@ -126,6 +126,35 @@ window.SkyLabsData = {
   ui: {
     id: {},
     en: {
+      "Portofolio — Muhammad Rizky Akbar (@SkypeG)": "Portfolio — Muhammad Rizky Akbar (@SkypeG)",
+      "Portofolio ·": "Portfolio ·",
+      "Lihat Karya": "View Work",
+      "Status": "Status",
+      "Terbuka untuk proyek": "Open for projects",
+      "Tersedia": "Available",
+      "Sekilas": "At a glance",
+      "Full-Stack": "Full-Stack",
+      "Antarmuka responsif dan backend Node.js dengan database SQLite.": "Responsive interfaces and a Node.js backend with SQLite database.",
+      "AI & Otomasi": "AI & Automation",
+      "Integrasi Gemini AI dan API untuk pekerjaan yang lebih cepat.": "Gemini AI and API integrations for faster work.",
+      "Security-first": "Security-first",
+      "Autentikasi, sesi aman, dan validasi data sejak awal.": "Authentication, secure sessions, and input validation from day one.",
+      "Lihat layanan": "View services",
+      "Mari terhubung": "Let's connect",
+      "Tertarik bekerja sama?": "Interested in working together?",
+      "Simpan profil ini, lalu hubungi saya lewat Discord, Email, GitHub, atau Linktree untuk mulai berdiskusi.": "Save this profile, then reach me via Discord, Email, GitHub, or Linktree to start a conversation.",
+      "Web App · Backend · AI": "Web Apps · Backend · AI",
+      "Unduh CV": "Download CV",
+      "Perjalanan": "Journey",
+      "Pengalaman & organisasi.": "Experience & organizations.",
+      "Pengalaman & Organisasi": "Experience & Organizations",
+      "Pendidikan": "Education",
+      "Foto profil": "Profile photo",
+      "Keahlian & logo": "Skills & logos",
+      "Tambah Keahlian": "Add Skill",
+      "Tambah Pendidikan": "Add Education",
+      "Tambah Pengalaman": "Add Experience",
+      "Versi Inggris diterjemahkan otomatis dari teks Indonesia saat disimpan.": "The English version is auto-translated from Indonesian text when saved.",
       "Tentang Saya — SkyLabs Digital": "About Me — SkyLabs Digital",
       "Tentang SkyLabs Digital": "About SkyLabs Digital",
       "Orang di balik": "The builder behind the",
@@ -380,6 +409,7 @@ window.SkyLabsData = {
       owner: "Rizky Akbar",
       fullName: "Muhammad Rizky Akbar",
       handle: "@SkypeG",
+      photo: "",
       role: "Full-Stack Web Developer & AI Builder",
       location: "Bogor, Indonesia · Bekerja secara remote",
       tagline: "Membangun website yang cepat, web app full-stack, dan otomasi AI dari ide hingga siap pakai.",
@@ -401,16 +431,46 @@ window.SkyLabsData = {
         { title: "Keamanan & privasi terjaga", text: "Autentikasi, hashing password, sesi aman, dan validasi data selalu diterapkan." }
       ],
       skills: [
-        "HTML & CSS",
-        "Tailwind CSS",
-        "JavaScript",
-        "Node.js",
-        "Express.js",
-        "SQLite",
-        "Python & Flask",
-        "Gemini AI API",
-        "UI/UX & PWA",
-        "Git & Security"
+        { name: "HTML & CSS", icon: "html5" },
+        { name: "Tailwind CSS", icon: "tailwindcss" },
+        { name: "JavaScript", icon: "javascript" },
+        { name: "Node.js", icon: "nodedotjs" },
+        { name: "Express.js", icon: "express" },
+        { name: "SQLite", icon: "sqlite" },
+        { name: "Python & Flask", icon: "python" },
+        { name: "Gemini AI API", icon: "googlegemini" },
+        { name: "Arduino", icon: "arduino" },
+        { name: "ESP32", icon: "espressif" },
+        { name: "UI/UX & PWA", icon: "pwa" },
+        { name: "Git & Security", icon: "git" }
+      ],
+      education: [
+        {
+          period: "2023 — Sekarang",
+          title: "Siswa Aktif",
+          org: "SMP Negeri 1 Kota Bogor",
+          description: "Mendalami pemrograman web, pengembangan sistem digital, dan keamanan aplikasi secara mandiri."
+        }
+      ],
+      experience: [
+        {
+          period: "2024 — Sekarang",
+          title: "Founder & Full-Stack Developer",
+          org: "SkyLabs Digital",
+          description: "Membangun website, web app, dan otomasi AI untuk UMKM, komunitas, dan pelajar."
+        },
+        {
+          period: "2024 — Sekarang",
+          title: "Pengembang SPENSA TaskHub LMS",
+          org: "SMP Negeri 1 Kota Bogor",
+          description: "Merancang platform manajemen tugas dan jadwal mingguan berbasis Node.js, Express, SQLite, dan PWA."
+        },
+        {
+          period: "2025 — Sekarang",
+          title: "Pengembang AI Automation",
+          org: "Proyek Mandiri",
+          description: "Mengembangkan backend Python/Flask serta integrasi Google Gemini AI untuk otomasi pengolahan soal."
+        }
       ]
     },
     links: {
@@ -556,6 +616,7 @@ window.SkyLabsData = {
       owner: "Rizky Akbar",
       fullName: "Muhammad Rizky Akbar",
       handle: "@SkypeG",
+      photo: "",
       role: "Full-Stack Web Developer & AI Builder",
       location: "Bogor, Indonesia · Working remotely",
       tagline: "Building fast websites, full-stack web apps, and AI automations from idea to launch.",
@@ -577,16 +638,46 @@ window.SkyLabsData = {
         { title: "Security & privacy first", text: "Authentication, password hashing, safe sessions, and input validation are always applied." }
       ],
       skills: [
-        "HTML & CSS",
-        "Tailwind CSS",
-        "JavaScript",
-        "Node.js",
-        "Express.js",
-        "SQLite",
-        "Python & Flask",
-        "Gemini AI API",
-        "UI/UX & PWA",
-        "Git & Security"
+        { name: "HTML & CSS", icon: "html5" },
+        { name: "Tailwind CSS", icon: "tailwindcss" },
+        { name: "JavaScript", icon: "javascript" },
+        { name: "Node.js", icon: "nodedotjs" },
+        { name: "Express.js", icon: "express" },
+        { name: "SQLite", icon: "sqlite" },
+        { name: "Python & Flask", icon: "python" },
+        { name: "Gemini AI API", icon: "googlegemini" },
+        { name: "Arduino", icon: "arduino" },
+        { name: "ESP32", icon: "espressif" },
+        { name: "UI/UX & PWA", icon: "pwa" },
+        { name: "Git & Security", icon: "git" }
+      ],
+      education: [
+        {
+          period: "2023 — Present",
+          title: "Active Student",
+          org: "SMP Negeri 1 Kota Bogor",
+          description: "Studying web programming, digital system development, and application security independently."
+        }
+      ],
+      experience: [
+        {
+          period: "2024 — Present",
+          title: "Founder & Full-Stack Developer",
+          org: "SkyLabs Digital",
+          description: "Building websites, web apps, and AI automations for small businesses, communities, and students."
+        },
+        {
+          period: "2024 — Present",
+          title: "SPENSA TaskHub LMS Developer",
+          org: "SMP Negeri 1 Kota Bogor",
+          description: "Designing a task and weekly schedule management platform powered by Node.js, Express, SQLite, and PWA."
+        },
+        {
+          period: "2025 — Present",
+          title: "AI Automation Developer",
+          org: "Independent Project",
+          description: "Developing a Python/Flask backend and Google Gemini AI integration for automated question processing."
+        }
       ]
     },
     links: {
