@@ -137,17 +137,41 @@
                   </div>
                 </div>
               </div>
-              <div class="admin-field full"><label>Nama Anda</label><div class="lang-inputs"><input type="text" data-profile-id="owner"><input type="text" data-profile-en="owner" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Nama lengkap</label><div class="lang-inputs"><input type="text" data-profile-id="fullName"><input type="text" data-profile-en="fullName" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Nama pemilik singkat</label><div class="lang-inputs"><input type="text" data-profile-id="owner"><input type="text" data-profile-en="owner" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Handle / username</label><div class="lang-inputs"><input type="text" data-profile-id="handle"><input type="text" data-profile-en="handle" placeholder="English"></div></div>
               <div class="admin-field full"><label>Peran</label><div class="lang-inputs"><input type="text" data-profile-id="role"><input type="text" data-profile-en="role" placeholder="English"></div></div>
               <div class="admin-field full"><label>Lokasi</label><div class="lang-inputs"><input type="text" data-profile-id="location"><input type="text" data-profile-en="location" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Fokus</label><div class="lang-inputs"><input type="text" data-profile-id="focus"><input type="text" data-profile-en="focus" placeholder="English"></div></div>
               <div class="admin-field full"><label>Tagline beranda</label><div class="lang-inputs"><textarea data-profile-id="tagline" rows="2"></textarea><textarea data-profile-en="tagline" rows="2" placeholder="English"></textarea></div></div>
               <div class="admin-field full"><label>Pengantar beranda</label><div class="lang-inputs"><textarea data-profile-id="intro" rows="3"></textarea><textarea data-profile-en="intro" rows="3" placeholder="English"></textarea></div></div>
+              <div class="admin-field full"><label>Teks kecil kartu profil</label><div class="lang-inputs"><textarea data-profile-id="finePrint" rows="2"></textarea><textarea data-profile-en="finePrint" rows="2" placeholder="English"></textarea></div></div>
+
+              <div class="admin-field full"><label>Judul section Perkenalan</label><div class="lang-inputs"><input type="text" data-profile-id="aboutEyebrow" placeholder="Eyebrow"><input type="text" data-profile-en="aboutEyebrow" placeholder="English eyebrow"></div></div>
+              <div class="admin-field full"><label>Heading Perkenalan</label><div class="lang-inputs"><input type="text" data-profile-id="aboutTitle"><input type="text" data-profile-en="aboutTitle" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Paragraf perkenalan (satu per baris)</label><div class="lang-inputs"><textarea data-profile-list-id="about" rows="5"></textarea><textarea data-profile-list-en="about" rows="5" placeholder="English"></textarea></div></div>
+
+              <div class="admin-field full"><label>Judul section Sekilas</label><div class="lang-inputs"><input type="text" data-profile-id="highlightsEyebrow"><input type="text" data-profile-en="highlightsEyebrow" placeholder="English"></div></div>
+              <div class="admin-field full">
+                <label>Item Sekilas</label>
+                <div class="admin-list" id="highlightList"></div>
+                <button class="btn btn-outline btn-sm" type="button" id="addHighlight">+ Tambah Item Sekilas</button>
+              </div>
+
+              <div class="admin-field full"><label>Judul section Keahlian</label><div class="lang-inputs"><input type="text" data-profile-id="skillsEyebrow"><input type="text" data-profile-en="skillsEyebrow" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Heading Keahlian</label><div class="lang-inputs"><input type="text" data-profile-id="skillsTitle"><input type="text" data-profile-en="skillsTitle" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Link Keahlian</label><div class="lang-inputs"><input type="text" data-profile-id="skillsLink"><input type="text" data-profile-en="skillsLink" placeholder="English"></div></div>
               <div class="admin-field full">
                 <label>Keahlian &amp; logo</label>
                 <div class="admin-list" id="skillList"></div>
                 <button class="btn btn-outline btn-sm" type="button" id="addSkill">+ Tambah Keahlian</button>
                 <p class="admin-note">Isi nama keahlian dan ikon. Ikon bisa berupa slug Simple Icons (contoh: arduino, espressif, python) atau URL logo.</p>
               </div>
+
+              <div class="admin-field full"><label>Judul section Perjalanan</label><div class="lang-inputs"><input type="text" data-profile-id="journeyEyebrow"><input type="text" data-profile-en="journeyEyebrow" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Heading Perjalanan</label><div class="lang-inputs"><input type="text" data-profile-id="journeyTitle"><input type="text" data-profile-en="journeyTitle" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Label kolom Pengalaman</label><div class="lang-inputs"><input type="text" data-profile-id="experienceTitle"><input type="text" data-profile-en="experienceTitle" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Label kolom Pendidikan</label><div class="lang-inputs"><input type="text" data-profile-id="educationTitle"><input type="text" data-profile-en="educationTitle" placeholder="English"></div></div>
               <div class="admin-field full">
                 <label>Pendidikan</label>
                 <div class="admin-list" id="educationList"></div>
@@ -157,8 +181,39 @@
                 <label>Pengalaman &amp; Organisasi</label>
                 <div class="admin-list" id="experienceList"></div>
                 <button class="btn btn-outline btn-sm" type="button" id="addExperience">+ Tambah Pengalaman</button>
-                <p class="admin-note">Versi Inggris diterjemahkan otomatis dari teks Indonesia saat disimpan.</p>
               </div>
+
+              <div class="admin-field full"><label>Judul section Karya</label><div class="lang-inputs"><input type="text" data-profile-id="projectsEyebrow"><input type="text" data-profile-en="projectsEyebrow" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Heading Karya</label><div class="lang-inputs"><input type="text" data-profile-id="projectsTitle"><input type="text" data-profile-en="projectsTitle" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Link Karya</label><div class="lang-inputs"><input type="text" data-profile-id="projectsLink"><input type="text" data-profile-en="projectsLink" placeholder="English"></div></div>
+
+              <div class="admin-field full"><label>Judul section Prinsip</label><div class="lang-inputs"><input type="text" data-profile-id="principlesEyebrow"><input type="text" data-profile-en="principlesEyebrow" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Heading Prinsip</label><div class="lang-inputs"><input type="text" data-profile-id="principlesTitle"><input type="text" data-profile-en="principlesTitle" placeholder="English"></div></div>
+              <div class="admin-field full">
+                <label>Item Prinsip</label>
+                <div class="admin-list" id="principleList"></div>
+                <button class="btn btn-outline btn-sm" type="button" id="addPrinciple">+ Tambah Prinsip</button>
+              </div>
+
+              <div class="admin-field full">
+                <label>Statistik kartu profil</label>
+                <div class="admin-list" id="statList"></div>
+                <button class="btn btn-outline btn-sm" type="button" id="addStat">+ Tambah Statistik</button>
+              </div>
+
+              <div class="admin-field full"><label>Judul section CTA</label><div class="lang-inputs"><input type="text" data-profile-id="ctaEyebrow"><input type="text" data-profile-en="ctaEyebrow" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Heading CTA</label><div class="lang-inputs"><input type="text" data-profile-id="ctaTitle"><input type="text" data-profile-en="ctaTitle" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Teks CTA</label><div class="lang-inputs"><textarea data-profile-id="ctaText" rows="2"></textarea><textarea data-profile-en="ctaText" rows="2" placeholder="English"></textarea></div></div>
+              <div class="admin-field full"><label>Tombol CTA utama</label><div class="lang-inputs"><input type="text" data-profile-id="ctaPrimary"><input type="text" data-profile-en="ctaPrimary" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Label link CTA GitHub</label><div class="lang-inputs"><input type="text" data-profile-id="ctaGithub"><input type="text" data-profile-en="ctaGithub" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Label link CTA Linktree</label><div class="lang-inputs"><input type="text" data-profile-id="ctaLinktree"><input type="text" data-profile-en="ctaLinktree" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Label tombol hero</label><div class="lang-inputs"><input type="text" data-profile-id="heroCta"><input type="text" data-profile-en="heroCta" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Label tombol Lihat Karya</label><div class="lang-inputs"><input type="text" data-profile-id="heroWork"><input type="text" data-profile-en="heroWork" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Label tombol CV</label><div class="lang-inputs"><input type="text" data-profile-id="heroCv"><input type="text" data-profile-en="heroCv" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Label metadata</label><div class="lang-inputs"><input type="text" data-profile-id="metaLocation" placeholder="Lokasi"><input type="text" data-profile-en="metaLocation" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Label metadata fokus</label><div class="lang-inputs"><input type="text" data-profile-id="metaFocus" placeholder="Fokus"><input type="text" data-profile-en="metaFocus" placeholder="English"></div></div>
+              <div class="admin-field full"><label>Eyebrow hero</label><div class="lang-inputs"><input type="text" data-profile-id="heroEyebrow"><input type="text" data-profile-en="heroEyebrow" placeholder="English"></div></div>
+              <p class="admin-note">Versi Inggris yang kosong akan diterjemahkan otomatis dari teks Indonesia saat disimpan.</p>
               <div class="admin-field full"><label>Tautan Discord</label><input type="url" data-link="discord" placeholder="https://discord.gg/username"></div>
               <div class="admin-field full"><label>Tautan Linktree</label><input type="url" data-link="linktree" placeholder="https://linktr.ee/username"></div>
               <div class="admin-field full"><label>Tautan GitHub</label><input type="url" data-link="github" placeholder="https://github.com/SkypeG"></div>

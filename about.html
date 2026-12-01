@@ -20,13 +20,13 @@
     <section class="portfolio-hero">
       <div class="container portfolio-hero-grid">
         <div class="portfolio-intro reveal">
-          <span class="eyebrow">Portofolio · <span id="portfolioHandle">@SkypeG</span></span>
+          <span class="eyebrow"><span id="heroEyebrow">Portofolio</span> · <span id="portfolioHandle">@SkypeG</span></span>
           <h1 class="portfolio-name" id="portfolioName">Muhammad Rizky Akbar</h1>
           <p class="portfolio-role" id="portfolioRole">Full-Stack Web Developer &amp; AI Builder</p>
           <p class="portfolio-tagline" id="portfolioTagline"></p>
           <div class="portfolio-actions">
-            <a class="btn btn-primary" href="contact.html">Hubungi Saya <span aria-hidden="true">→</span></a>
-            <a class="btn btn-outline" href="#karya">Lihat Karya</a>
+            <a class="btn btn-primary" href="contact.html" id="heroCta">Hubungi Saya <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline" href="#karya" id="heroWork">Lihat Karya</a>
             <button class="btn btn-outline" type="button" id="printCv">Unduh CV</button>
           </div>
           <div class="portfolio-socials">
@@ -36,8 +36,8 @@
             <a class="social-pill" href="#" data-social="email">Email</a>
           </div>
           <ul class="portfolio-meta">
-            <li><span>Lokasi</span><strong id="portfolioLocation">Bogor, Indonesia</strong></li>
-            <li><span>Fokus</span><strong>Web App · Backend · AI</strong></li>
+            <li><span id="metaLocationLabel">Lokasi</span><strong id="portfolioLocation">Bogor, Indonesia</strong></li>
+            <li><span id="metaFocusLabel">Fokus</span><strong id="portfolioFocus">Web App · Backend · AI</strong></li>
           </ul>
         </div>
 
@@ -53,8 +53,8 @@
           <p class="portfolio-location" id="profileLocation">Bogor, Indonesia</p>
           <div class="identity-line"></div>
           <div class="portfolio-stats" id="aboutStats"></div>
-          <a class="btn btn-primary btn-block" href="contact.html">Hubungi Saya</a>
-          <p class="fine-print">Siswa SMPN 1 Kota Bogor · Pengembang di balik SkyLabs Digital (@SkypeG).</p>
+          <a class="btn btn-primary btn-block" href="contact.html" id="profileCta">Hubungi Saya</a>
+          <p class="fine-print" id="profileFinePrint">Siswa SMPN 1 Kota Bogor · Pengembang di balik SkyLabs Digital (@SkypeG).</p>
         </aside>
       </div>
     </section>
@@ -62,26 +62,13 @@
     <section class="section" id="tentang">
       <div class="container portfolio-about">
         <div class="prose reveal">
-          <span class="eyebrow">Perkenalan</span>
-          <h2>Membangun solusi digital dari masalah nyata.</h2>
+          <span class="eyebrow" id="aboutEyebrow">Perkenalan</span>
+          <h2 id="aboutTitle">Membangun solusi digital dari masalah nyata.</h2>
           <div id="aboutParagraphs"></div>
         </div>
         <div class="portfolio-highlights reveal">
-          <span class="eyebrow">Sekilas</span>
-          <ul class="highlight-list">
-            <li>
-              <span class="highlight-icon">◇</span>
-              <div><strong>Full-Stack</strong><p>Antarmuka responsif dan backend Node.js dengan database SQLite.</p></div>
-            </li>
-            <li>
-              <span class="highlight-icon">✦</span>
-              <div><strong>AI &amp; Otomasi</strong><p>Integrasi Gemini AI dan API untuk pekerjaan yang lebih cepat.</p></div>
-            </li>
-            <li>
-              <span class="highlight-icon">▣</span>
-              <div><strong>Security-first</strong><p>Autentikasi, sesi aman, dan validasi data sejak awal.</p></div>
-            </li>
-          </ul>
+          <span class="eyebrow" id="highlightsEyebrow">Sekilas</span>
+          <ul class="highlight-list" id="highlightList"></ul>
         </div>
       </div>
     </section>
@@ -89,8 +76,8 @@
     <section class="section section-soft" id="keahlian">
       <div class="container">
         <div class="section-heading">
-          <div><span class="eyebrow">Keahlian</span><h2>Teknologi yang saya gunakan.</h2></div>
-          <a class="text-link" href="services.html">Lihat layanan <span aria-hidden="true">→</span></a>
+          <div><span class="eyebrow" id="skillsEyebrow">Keahlian</span><h2 id="skillsTitle">Teknologi yang saya gunakan.</h2></div>
+          <a class="text-link" href="services.html" id="skillsLink">Lihat layanan <span aria-hidden="true">→</span></a>
         </div>
         <div class="skill-list" id="aboutSkills"></div>
       </div>
@@ -99,15 +86,15 @@
     <section class="section" id="pengalaman">
       <div class="container">
         <div class="section-heading">
-          <div><span class="eyebrow">Perjalanan</span><h2>Pengalaman &amp; organisasi.</h2></div>
+          <div><span class="eyebrow" id="journeyEyebrow">Perjalanan</span><h2 id="journeyTitle">Pengalaman &amp; organisasi.</h2></div>
         </div>
         <div class="cv-grid">
           <div class="cv-column">
-            <h3>Pengalaman &amp; Organisasi</h3>
+            <h3 id="experienceTitle">Pengalaman &amp; Organisasi</h3>
             <div class="timeline" id="aboutExperience"></div>
           </div>
           <div class="cv-column">
-            <h3>Pendidikan</h3>
+            <h3 id="educationTitle">Pendidikan</h3>
             <div class="timeline" id="aboutEducation"></div>
           </div>
         </div>
@@ -117,7 +104,7 @@
     <section class="section section-soft" id="karya">
       <div class="container">
         <div class="section-heading">
-          <div><span class="eyebrow">Karya pilihan</span><h2>Proyek yang sudah saya bangun.</h2></div>
+          <div><span class="eyebrow" id="projectsEyebrow">Karya pilihan</span><h2 id="projectsTitle">Proyek yang sudah saya bangun.</h2></div>
           <a class="text-link" id="aboutGithub" href="https://github.com/SkypeG" target="_blank" rel="noopener noreferrer">Lihat GitHub <span aria-hidden="true">→</span></a>
         </div>
         <div class="project-grid" id="aboutProjects"></div>
@@ -127,7 +114,7 @@
     <section class="section">
       <div class="container">
         <div class="section-heading">
-          <div><span class="eyebrow">Prinsip kerja</span><h2>Empat hal yang saya pegang.</h2></div>
+          <div><span class="eyebrow" id="principlesEyebrow">Prinsip kerja</span><h2 id="principlesTitle">Empat hal yang saya pegang.</h2></div>
         </div>
         <div class="principle-grid" id="aboutPrinciples"></div>
       </div>
@@ -137,14 +124,14 @@
       <div class="container">
         <div class="cta-panel reveal">
           <div>
-            <span class="eyebrow">Mari terhubung</span>
-            <h2>Tertarik bekerja sama?</h2>
-            <p>Simpan profil ini, lalu hubungi saya lewat Discord, Email, GitHub, atau Linktree untuk mulai berdiskusi.</p>
+            <span class="eyebrow" id="ctaEyebrow">Mari terhubung</span>
+            <h2 id="ctaTitle">Tertarik bekerja sama?</h2>
+            <p id="ctaText">Simpan profil ini, lalu hubungi saya lewat Discord, Email, GitHub, atau Linktree untuk mulai berdiskusi.</p>
           </div>
           <div class="cta-actions">
-            <a class="btn btn-light" href="contact.html">Hubungi Saya <span aria-hidden="true">→</span></a>
-            <a class="text-link cta-github" href="#" data-social="github">GitHub</a>
-            <a class="text-link cta-github" href="#" data-social="linktree">Linktree</a>
+            <a class="btn btn-light" href="contact.html" id="ctaPrimary">Hubungi Saya <span aria-hidden="true">→</span></a>
+            <a class="text-link cta-github" href="#" data-social="github" id="ctaGithub">GitHub</a>
+            <a class="text-link cta-github" href="#" data-social="linktree" id="ctaLinktree">Linktree</a>
           </div>
         </div>
       </div>

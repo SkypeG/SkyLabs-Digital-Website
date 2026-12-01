@@ -430,14 +430,67 @@
     });
   }
 
+  function renderHighlights() {
+    const list = clear("highlightList");
+    if (!list || !Array.isArray(content.profile.highlights)) return;
+    content.profile.highlights.forEach(function (item) {
+      const li = document.createElement("li");
+      li.appendChild(el("span", "highlight-icon", item.icon || "◇"));
+      const body = document.createElement("div");
+      body.appendChild(el("strong", "", item.title || ""));
+      body.appendChild(el("p", "", item.text || ""));
+      li.appendChild(body);
+      list.appendChild(li);
+    });
+  }
+
   function renderAbout() {
-    const paragraphs = clear("aboutParagraphs");
-    if (paragraphs && Array.isArray(content.profile.about)) {
-      content.profile.about.forEach(function (text) { paragraphs.appendChild(el("p", "", text)); });
+    const p = content.profile || {};
+    fill("aboutEyebrow", p.aboutEyebrow);
+    fill("aboutTitle", p.aboutTitle);
+    fill("highlightsEyebrow", p.highlightsEyebrow);
+    fill("skillsEyebrow", p.skillsEyebrow);
+    fill("skillsTitle", p.skillsTitle);
+    fill("journeyEyebrow", p.journeyEyebrow);
+    fill("journeyTitle", p.journeyTitle);
+    fill("experienceTitle", p.experienceTitle);
+    fill("educationTitle", p.educationTitle);
+    fill("projectsEyebrow", p.projectsEyebrow);
+    fill("projectsTitle", p.projectsTitle);
+    fill("principlesEyebrow", p.principlesEyebrow);
+    fill("principlesTitle", p.principlesTitle);
+    fill("ctaEyebrow", p.ctaEyebrow);
+    fill("ctaTitle", p.ctaTitle);
+    fill("ctaText", p.ctaText);
+    fill("ctaPrimary", p.ctaPrimary);
+    fill("ctaGithub", p.ctaGithub);
+    fill("ctaLinktree", p.ctaLinktree);
+    const skillsLink = document.getElementById("skillsLink");
+    if (skillsLink) {
+      skillsLink.textContent = "";
+      skillsLink.append(document.createTextNode(p.skillsLink || "Lihat layanan"));
+      skillsLink.append(document.createTextNode(" "));
+      const arrow = el("span", "", "→");
+      arrow.setAttribute("aria-hidden", "true");
+      skillsLink.appendChild(arrow);
     }
+    const aboutGithub = document.getElementById("aboutGithub");
+    if (aboutGithub) {
+      aboutGithub.textContent = "";
+      aboutGithub.append(document.createTextNode(p.projectsLink || "Lihat GitHub"));
+      aboutGithub.append(document.createTextNode(" "));
+      const arrow = el("span", "", "→");
+      arrow.setAttribute("aria-hidden", "true");
+      aboutGithub.appendChild(arrow);
+    }
+    const paragraphs = clear("aboutParagraphs");
+    if (paragraphs && Array.isArray(p.about)) {
+      p.about.forEach(function (text) { paragraphs.appendChild(el("p", "", text)); });
+    }
+    renderHighlights();
     const skills = clear("aboutSkills");
-    if (skills && Array.isArray(content.profile.skills)) {
-      content.profile.skills.forEach(function (skill) {
+    if (skills && Array.isArray(p.skills)) {
+      p.skills.forEach(function (skill) {
         const name = skillName(skill);
         if (!name) return;
         const chip = el("span", "skill-chip");
@@ -455,11 +508,11 @@
         skills.appendChild(chip);
       });
     }
-    renderTimeline("aboutExperience", content.profile.experience);
-    renderTimeline("aboutEducation", content.profile.education);
+    renderTimeline("aboutExperience", p.experience);
+    renderTimeline("aboutEducation", p.education);
     const principles = clear("aboutPrinciples");
-    if (principles && Array.isArray(content.profile.principles)) {
-      content.profile.principles.forEach(function (item, index) {
+    if (principles && Array.isArray(p.principles)) {
+      p.principles.forEach(function (item, index) {
         const card = el("div", "principle-card reveal");
         card.appendChild(el("span", "principle-number", String(index + 1).padStart(2, "0")));
         card.appendChild(el("h3", "", item.title));
@@ -467,7 +520,7 @@
         principles.appendChild(card);
       });
     }
-    renderStats("aboutStats", content.profile.stats);
+    renderStats("aboutStats", p.stats);
   }
 
   function renderContact() {
@@ -526,20 +579,31 @@
   }
 
   function renderIdentitas() {
-    const displayFullName = (content.profile && (content.profile.fullName || content.profile.owner)) || "Muhammad Rizky Akbar";
-    const displayOwner = (content.profile && content.profile.owner) || "Rizky Akbar";
+    const p = content.profile || {};
+    const displayFullName = (p.fullName || p.owner) || "Muhammad Rizky Akbar";
+    const displayOwner = p.owner || "Rizky Akbar";
     fill("profileOwner", displayFullName);
-    fill("profileRole", content.profile.role);
-    fill("profileLocation", content.profile.location);
+    fill("profileRole", p.role);
+    fill("profileLocation", p.location);
+    fill("profileFinePrint", p.finePrint);
     fill("portfolioName", displayFullName);
-    fill("portfolioHandle", (content.profile && content.profile.handle) || "@SkypeG");
-    fill("portfolioRole", content.profile.role);
-    fill("portfolioTagline", content.profile.tagline);
-    fill("portfolioLocation", content.profile.location);
+    fill("portfolioHandle", p.handle || "@SkypeG");
+    fill("portfolioRole", p.role);
+    fill("portfolioTagline", p.tagline);
+    fill("portfolioLocation", p.location);
+    fill("portfolioFocus", p.focus);
+    fill("heroEyebrow", p.heroEyebrow);
+    fill("metaLocationLabel", p.metaLocation);
+    fill("metaFocusLabel", p.metaFocus);
+    const heroCta = document.getElementById("heroCta");
+    if (heroCta) { heroCta.textContent = ""; heroCta.append(document.createTextNode(p.heroCta || "Hubungi Saya")); heroCta.append(document.createTextNode(" ")); const a = el("span", "", "→"); a.setAttribute("aria-hidden", "true"); heroCta.appendChild(a); }
+    fill("heroWork", p.heroWork);
+    fill("printCv", p.heroCv);
+    fill("profileCta", p.heroCta);
     const photo = document.getElementById("profilePhoto");
     const initials = document.getElementById("profileInitials");
     if (photo && initials) {
-      const photoUrl = content.profile.photo ? safeUrl(content.profile.photo) : "";
+      const photoUrl = p.photo ? safeUrl(p.photo) : "";
       if (photoUrl && photoUrl !== "#") {
         photo.addEventListener("load", function () {
           photo.hidden = false;

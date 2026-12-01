@@ -320,8 +320,44 @@ function normalizeLocale(input, fallback, base, isEn) {
     photo: validImageUrl(profileInput.photo !== undefined ? profileInput.photo : profileSource.photo),
     role: pickText(profileInput.role, profileSource.role, base, isEn, 100) || base.id.profile.role,
     location: pickText(profileInput.location, profileSource.location, base, isEn, 100) || base.id.profile.location,
+    focus: pickText(profileInput.focus, profileSource.focus, base, isEn, 120) || base.id.profile.focus,
     tagline: pickText(profileInput.tagline, profileSource.tagline, base, isEn, 200) || base.id.profile.tagline,
     intro: pickText(profileInput.intro, profileSource.intro, base, isEn, 240) || base.id.profile.intro,
+    finePrint: pickText(profileInput.finePrint, profileSource.finePrint, base, isEn, 160) || base.id.profile.finePrint,
+    aboutEyebrow: pickText(profileInput.aboutEyebrow, profileSource.aboutEyebrow, base, isEn, 60) || base.id.profile.aboutEyebrow,
+    aboutTitle: pickText(profileInput.aboutTitle, profileSource.aboutTitle, base, isEn, 140) || base.id.profile.aboutTitle,
+    highlightsEyebrow: pickText(profileInput.highlightsEyebrow, profileSource.highlightsEyebrow, base, isEn, 60) || base.id.profile.highlightsEyebrow,
+    highlights: pickArray(profileInput, profileSource, "highlights", base, isEn, function (item, fb, b, en) {
+      return {
+        icon: pickText(item.icon, fb.icon, b, false, 8) || "◇",
+        title: pickText(item.title, fb.title, b, en, 80),
+        text: pickText(item.text, fb.text, b, en, 220)
+      };
+    }, 6),
+    skillsEyebrow: pickText(profileInput.skillsEyebrow, profileSource.skillsEyebrow, base, isEn, 60) || base.id.profile.skillsEyebrow,
+    skillsTitle: pickText(profileInput.skillsTitle, profileSource.skillsTitle, base, isEn, 140) || base.id.profile.skillsTitle,
+    skillsLink: pickText(profileInput.skillsLink, profileSource.skillsLink, base, isEn, 60) || base.id.profile.skillsLink,
+    journeyEyebrow: pickText(profileInput.journeyEyebrow, profileSource.journeyEyebrow, base, isEn, 60) || base.id.profile.journeyEyebrow,
+    journeyTitle: pickText(profileInput.journeyTitle, profileSource.journeyTitle, base, isEn, 140) || base.id.profile.journeyTitle,
+    experienceTitle: pickText(profileInput.experienceTitle, profileSource.experienceTitle, base, isEn, 100) || base.id.profile.experienceTitle,
+    educationTitle: pickText(profileInput.educationTitle, profileSource.educationTitle, base, isEn, 100) || base.id.profile.educationTitle,
+    projectsEyebrow: pickText(profileInput.projectsEyebrow, profileSource.projectsEyebrow, base, isEn, 60) || base.id.profile.projectsEyebrow,
+    projectsTitle: pickText(profileInput.projectsTitle, profileSource.projectsTitle, base, isEn, 140) || base.id.profile.projectsTitle,
+    projectsLink: pickText(profileInput.projectsLink, profileSource.projectsLink, base, isEn, 60) || base.id.profile.projectsLink,
+    principlesEyebrow: pickText(profileInput.principlesEyebrow, profileSource.principlesEyebrow, base, isEn, 60) || base.id.profile.principlesEyebrow,
+    principlesTitle: pickText(profileInput.principlesTitle, profileSource.principlesTitle, base, isEn, 140) || base.id.profile.principlesTitle,
+    ctaEyebrow: pickText(profileInput.ctaEyebrow, profileSource.ctaEyebrow, base, isEn, 60) || base.id.profile.ctaEyebrow,
+    ctaTitle: pickText(profileInput.ctaTitle, profileSource.ctaTitle, base, isEn, 140) || base.id.profile.ctaTitle,
+    ctaText: pickText(profileInput.ctaText, profileSource.ctaText, base, isEn, 260) || base.id.profile.ctaText,
+    ctaPrimary: pickText(profileInput.ctaPrimary, profileSource.ctaPrimary, base, isEn, 60) || base.id.profile.ctaPrimary,
+    ctaGithub: pickText(profileInput.ctaGithub, profileSource.ctaGithub, base, isEn, 40) || base.id.profile.ctaGithub,
+    ctaLinktree: pickText(profileInput.ctaLinktree, profileSource.ctaLinktree, base, isEn, 40) || base.id.profile.ctaLinktree,
+    heroEyebrow: pickText(profileInput.heroEyebrow, profileSource.heroEyebrow, base, isEn, 60) || base.id.profile.heroEyebrow,
+    heroCta: pickText(profileInput.heroCta, profileSource.heroCta, base, isEn, 60) || base.id.profile.heroCta,
+    heroWork: pickText(profileInput.heroWork, profileSource.heroWork, base, isEn, 60) || base.id.profile.heroWork,
+    heroCv: pickText(profileInput.heroCv, profileSource.heroCv, base, isEn, 60) || base.id.profile.heroCv,
+    metaLocation: pickText(profileInput.metaLocation, profileSource.metaLocation, base, isEn, 40) || base.id.profile.metaLocation,
+    metaFocus: pickText(profileInput.metaFocus, profileSource.metaFocus, base, isEn, 40) || base.id.profile.metaFocus,
     about: pickArray(profileInput, profileSource, "about", base, isEn, function (item, fb, b, en) {
       return pickText(item, typeof fb === "string" ? fb : "", b, en, 800);
     }, 10),
@@ -468,7 +504,13 @@ function normalizeData(input) {
 }
 
 function currentData() {
-  return readJsonFile(DATA_FILE) || defaults();
+  const stored = readJsonFile(DATA_FILE);
+  if (!stored) return defaults();
+  try {
+    return normalizeData(stored);
+  } catch (error) {
+    return defaults();
+  }
 }
 
 function serveUpload(res, filename) {

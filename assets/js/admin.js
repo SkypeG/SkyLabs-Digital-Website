@@ -90,6 +90,25 @@
     };
   }
 
+  function normalizeHighlight(item) {
+    return {
+      icon: (item && item.icon) || "◇",
+      title: (item && item.title) || "",
+      text: (item && item.text) || ""
+    };
+  }
+
+  function normalizePrinciple(item) {
+    return {
+      title: (item && item.title) || "",
+      text: (item && item.text) || ""
+    };
+  }
+
+  function normalizeStat(item) {
+    return { value: (item && item.value) || "", label: (item && item.label) || "" };
+  }
+
   function ensureProfileCollections() {
     ["id", "en"].forEach(function (name) {
       const profile = locale(name).profile;
@@ -97,6 +116,10 @@
       ["education", "experience"].forEach(function (kind) {
         profile[kind] = (Array.isArray(profile[kind]) ? profile[kind] : []).map(normalizeCvItem);
       });
+      profile.highlights = (Array.isArray(profile.highlights) ? profile.highlights : []).map(normalizeHighlight);
+      profile.principles = (Array.isArray(profile.principles) ? profile.principles : []).map(normalizePrinciple);
+      profile.stats = (Array.isArray(profile.stats) ? profile.stats : []).map(normalizeStat);
+      profile.about = Array.isArray(profile.about) ? profile.about : [];
     });
   }
 
@@ -242,6 +265,14 @@
   function fillProfile() {
     $$("[data-profile-id]").forEach(function (field) { field.value = locale("id").profile[field.dataset.profileId] || ""; });
     $$("[data-profile-en]").forEach(function (field) { field.value = locale("en").profile[field.dataset.profileEn] || ""; });
+    $$("[data-profile-list-id]").forEach(function (field) {
+      const key = field.dataset.profileListId;
+      field.value = (locale("id").profile[key] || []).join("\n");
+    });
+    $$("[data-profile-list-en]").forEach(function (field) {
+      const key = field.dataset.profileListEn;
+      field.value = (locale("en").profile[key] || []).join("\n");
+    });
     $$("[data-link]").forEach(function (field) { field.value = locale("id").links[field.dataset.link] || ""; });
     const photo = locale("id").profile.photo || "";
     $("#photoUrl").value = photo;
@@ -251,6 +282,14 @@
   function collectProfile() {
     $$("[data-profile-id]").forEach(function (field) { locale("id").profile[field.dataset.profileId] = field.value; });
     $$("[data-profile-en]").forEach(function (field) { locale("en").profile[field.dataset.profileEn] = field.value; });
+    $$("[data-profile-list-id]").forEach(function (field) {
+      const key = field.dataset.profileListId;
+      locale("id").profile[key] = field.value.split("\n").map(function (line) { return line.trim(); }).filter(Boolean);
+    });
+    $$("[data-profile-list-en]").forEach(function (field) {
+      const key = field.dataset.profileListEn;
+      locale("en").profile[key] = field.value.split("\n").map(function (line) { return line.trim(); }).filter(Boolean);
+    });
     $$("[data-link]").forEach(function (field) {
       locale("id").links[field.dataset.link] = field.value;
       locale("en").links[field.dataset.link] = field.value;
@@ -287,8 +326,137 @@
     });
   }
 
+  function setHighlight(index, field, value) {
+    const item = locale("id").profile.highlights[index];
+    if (!item) return;
+    item[field] = value;
+    if (field === "icon" && locale("en").profile.highlights[index]) locale("en").profile.highlights[index].icon = value;
+  }
+
+  function renderHighlightList() {
+    const list = $("#highlightList");
+    if (!list) return;
+    list.innerHTML = "";
+    const items = locale("id").profile.highlights || [];
+    if (!items.length) { list.appendChild(Object.assign(document.createElement("div"), { className: "admin-empty", textContent: "Belum ada item Sekilas." })); return; }
+    items.forEach(function (item, index) {
+      const row = document.createElement("div");
+      row.className = "admin-item cv-edit-row";
+      const main = document.createElement("div");
+      main.className = "admin-item-main cv-edit-fields";
+      [["icon", "Ikon"], ["title", "Judul"]].forEach(function (pair) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = pair[1];
+        input.value = item[pair[0]] || "";
+        input.addEventListener("input", function () { setHighlight(index, pair[0], pair[0] === "icon" ? input.value.trim() : input.value); });
+        main.appendChild(input);
+      });
+      const textArea = document.createElement("textarea");
+      textArea.rows = 2;
+      textArea.placeholder = "Deskripsi";
+      textArea.value = item.text || "";
+      textArea.addEventListener("input", function () { setHighlight(index, "text", textArea.value); });
+      main.appendChild(textArea);
+      row.appendChild(main);
+      const actions = document.createElement("div");
+      actions.className = "admin-item-actions";
+      actions.appendChild(button("×", "icon-btn danger", "Hapus", function () { ["id", "en"].forEach(function (name) { locale(name).profile.highlights.splice(index, 1); }); renderHighlightList(); }));
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+
+  function addHighlight() {
+    ["id", "en"].forEach(function (name) { locale(name).profile.highlights.push({ icon: "◇", title: "", text: "" }); });
+    renderHighlightList();
+  }
+
+  function setPrinciple(index, field, value) {
+    const item = locale("id").profile.principles[index];
+    if (item) item[field] = value;
+  }
+
+  function renderPrincipleList() {
+    const list = $("#principleList");
+    if (!list) return;
+    list.innerHTML = "";
+    const items = locale("id").profile.principles || [];
+    if (!items.length) { list.appendChild(Object.assign(document.createElement("div"), { className: "admin-empty", textContent: "Belum ada prinsip." })); return; }
+    items.forEach(function (item, index) {
+      const row = document.createElement("div");
+      row.className = "admin-item cv-edit-row";
+      const main = document.createElement("div");
+      main.className = "admin-item-main cv-edit-fields";
+      const titleInput = document.createElement("input");
+      titleInput.type = "text";
+      titleInput.placeholder = "Judul";
+      titleInput.value = item.title || "";
+      titleInput.addEventListener("input", function () { setPrinciple(index, "title", titleInput.value); });
+      const textArea = document.createElement("textarea");
+      textArea.rows = 2;
+      textArea.placeholder = "Deskripsi";
+      textArea.value = item.text || "";
+      textArea.addEventListener("input", function () { setPrinciple(index, "text", textArea.value); });
+      main.appendChild(titleInput); main.appendChild(textArea);
+      row.appendChild(main);
+      const actions = document.createElement("div");
+      actions.className = "admin-item-actions";
+      actions.appendChild(button("×", "icon-btn danger", "Hapus", function () { ["id", "en"].forEach(function (name) { locale(name).profile.principles.splice(index, 1); }); renderPrincipleList(); }));
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+
+  function addPrinciple() {
+    ["id", "en"].forEach(function (name) { locale(name).profile.principles.push({ title: "", text: "" }); });
+    renderPrincipleList();
+  }
+
+  function setStat(index, field, value) {
+    const item = locale("id").profile.stats[index];
+    if (item) item[field] = value;
+  }
+
+  function renderStatList() {
+    const list = $("#statList");
+    if (!list) return;
+    list.innerHTML = "";
+    const items = locale("id").profile.stats || [];
+    if (!items.length) { list.appendChild(Object.assign(document.createElement("div"), { className: "admin-empty", textContent: "Belum ada statistik." })); return; }
+    items.forEach(function (item, index) {
+      const row = document.createElement("div");
+      row.className = "admin-item cv-edit-row";
+      const main = document.createElement("div");
+      main.className = "admin-item-main cv-edit-fields skill-edit-fields";
+      const valueInput = document.createElement("input");
+      valueInput.type = "text";
+      valueInput.placeholder = "Nilai (contoh: 3+)";
+      valueInput.value = item.value || "";
+      valueInput.addEventListener("input", function () { setStat(index, "value", valueInput.value); });
+      const labelInput = document.createElement("input");
+      labelInput.type = "text";
+      labelInput.placeholder = "Label (contoh: Proyek)";
+      labelInput.value = item.label || "";
+      labelInput.addEventListener("input", function () { setStat(index, "label", labelInput.value); });
+      main.appendChild(valueInput); main.appendChild(labelInput);
+      row.appendChild(main);
+      const actions = document.createElement("div");
+      actions.className = "admin-item-actions";
+      actions.appendChild(button("×", "icon-btn danger", "Hapus", function () { ["id", "en"].forEach(function (name) { locale(name).profile.stats.splice(index, 1); }); renderStatList(); }));
+      row.appendChild(actions);
+      list.appendChild(row);
+    });
+  }
+
+  function addStat() {
+    ["id", "en"].forEach(function (name) { locale(name).profile.stats.push({ value: "", label: "" }); });
+    renderStatList();
+  }
+
   function renderSkillList() {
     const list = $("#skillList");
+    if (!list) return;
     list.innerHTML = "";
     const skills = locale("id").profile.skills || [];
     if (!skills.length) {
@@ -346,6 +514,7 @@
 
   function renderCvList(kind) {
     const list = $("#" + kind + "List");
+    if (!list) return;
     list.innerHTML = "";
     const items = locale("id").profile[kind] || [];
     if (!items.length) {
@@ -405,6 +574,15 @@
         return { period: "", title: "", org: "", description: "" };
       });
     });
+    ["highlights", "principles"].forEach(function (kind) {
+      const idItems = locale("id").profile[kind] || [];
+      locale("en").profile[kind] = idItems.map(function (item) {
+        return kind === "highlights" ? { icon: item.icon || "", title: "", text: "" } : { title: "", text: "" };
+      });
+    });
+    locale("en").profile.stats = (locale("id").profile.stats || []).map(function () { return { value: "", label: "" }; });
+    const aboutId = locale("id").profile.about || [];
+    locale("en").profile.about = aboutId.map(function () { return ""; });
   }
 
   function readFileDataUrl(file) {
@@ -659,6 +837,9 @@
       renderSkillList();
       renderCvList("education");
       renderCvList("experience");
+      renderHighlightList();
+      renderPrincipleList();
+      renderStatList();
       renderUiList();
       $("#saveStatus").textContent = "";
     } catch (error) {
@@ -786,6 +967,9 @@
     $("#addSkill").addEventListener("click", addSkill);
     $("#addEducation").addEventListener("click", function () { addCvItem("education"); });
     $("#addExperience").addEventListener("click", function () { addCvItem("experience"); });
+    const addHighlightBtn = $("#addHighlight"); if (addHighlightBtn) addHighlightBtn.addEventListener("click", addHighlight);
+    const addPrincipleBtn = $("#addPrinciple"); if (addPrincipleBtn) addPrincipleBtn.addEventListener("click", addPrinciple);
+    const addStatBtn = $("#addStat"); if (addStatBtn) addStatBtn.addEventListener("click", addStat);
     $("#photoFile").addEventListener("change", async function () {
       const file = this.files && this.files[0];
       this.value = "";
